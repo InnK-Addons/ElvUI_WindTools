@@ -65,7 +65,7 @@ local function postalSelect()
 	S:Proxy("HandleButton", _G.PostalSelectOpenButton)
 	S:Proxy("HandleButton", _G.PostalSelectReturnButton)
 
-	for i = 1, 7 do
+	for i = 1, _G.INBOXITEMS_TO_DISPLAY do
 		local checkBox = _G["PostalInboxCB" .. i]
 		S:Proxy("HandleCheckBox", checkBox)
 	end
@@ -100,9 +100,10 @@ local function postalBlackBook()
 		S:Proxy("HandleButton", _G.Postal_BlackBookButton)
 
 		reskinArrowButton(_G.Postal_BlackBookButton)
-		_G.Postal_BlackBookButton:Size(18)
+		_G.Postal_BlackBookButton:Size(16)
 		_G.Postal_BlackBookButton:ClearAllPoints()
-		_G.Postal_BlackBookButton:Point("LEFT", _G.SendMailNameEditBox, "RIGHT", 2, 0)
+		_G.Postal_BlackBookButton:Point("RIGHT", _G.SendMailNameEditBox, "RIGHT", -1, 0)
+		_G.Postal_BlackBookButton:SetFrameLevel(_G.SendMailNameEditBox:GetFrameLevel() + 2)
 		_G.Postal_BlackBookButton.__windSkin = true
 	end
 

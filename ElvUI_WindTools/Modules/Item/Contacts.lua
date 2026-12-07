@@ -169,8 +169,8 @@ function CT:ConstructFrame()
 				self.postalHooked = true
 			end
 		else
-			local Postal = _G.LibStub("AceAddon-3.0"):GetAddon("Postal")
-			local Postal_QuickAttach = Postal and Postal:GetModule("QuickAttach")
+			local Postal = _G.LibStub("AceAddon-3.0"):GetAddon("Postal", true)
+			local Postal_QuickAttach = Postal and Postal:GetModule("QuickAttach", true)
 			if Postal_QuickAttach and Postal_QuickAttach.OnEnable then
 				self:SecureHook(Postal_QuickAttach, "OnEnable", function()
 					self:RepositionWithPostal()
@@ -195,7 +195,7 @@ function CT:ConstructButtons()
 	toggleButton:Size(24)
 	SetButtonTexture(toggleButton, W.Media.Icons.list)
 	SetButtonTooltip(toggleButton, F.GetWindStyleText(L["Toggle Contacts"]))
-	toggleButton:Point("RIGHT", _G.MailFrameCloseButton, "LEFT", -4, 0)
+	toggleButton:Point("RIGHT", _G.Postal_ModuleMenuButton or _G.MailFrameCloseButton, "LEFT", -4, 0)
 	toggleButton:RegisterForClicks("AnyUp")
 
 	toggleButton:SetScript("OnClick", function()
