@@ -38,7 +38,7 @@ function S:UIErrors()
 		function()
 			return not E.private.WT.skins.enable or not E.private.WT.skins.uiErrors.enable
 		end,
-		"WindTools,skins,uiErrors"
+		"WindTools,skins,general,uiErrors"
 	)
 
 	W:RegisterUIErrorHandler(function(params)

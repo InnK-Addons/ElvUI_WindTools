@@ -359,7 +359,7 @@ function EB:CreateBar(id)
 		function()
 			return not (EB.db.enable and EB.db["bar" .. id].enable)
 		end,
-		"WindTools,item,extraItemBar"
+		"WindTools,item,extraItemsBar,bar" .. id
 	)
 
 	-- Bar

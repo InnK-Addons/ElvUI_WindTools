@@ -28,11 +28,20 @@ function S:BugSack_OpenSack()
 		end
 	end
 
-	self:Proxy("HandleScrollBar", _G.BugSackScrollScrollBar)
+	local scrollBar = _G.BugSackScrollScrollBar or _G.BugSackFrameScrollScrollBar
+	if scrollBar then
+		self:Proxy("HandleScrollBar", scrollBar)
+	end
 
-	for _, region in pairs({ _G.BugSackScrollText:GetRegions() }) do
-		if region and region:GetObjectType() == "FontString" then
-			F.SetFont(region)
+	local scrollText = _G.BugSackScrollText or _G.BugSackFrameScrollText
+	if scrollText then
+		if scrollText:GetObjectType() == "EditBox" then
+			F.SetFont(scrollText)
+		end
+		for _, region in pairs({ scrollText:GetRegions() }) do
+			if region and region:GetObjectType() == "FontString" then
+				F.SetFont(region)
+			end
 		end
 	end
 

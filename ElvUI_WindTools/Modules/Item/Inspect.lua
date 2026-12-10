@@ -277,21 +277,33 @@ end
 ---Modified from TinyInspect
 ---@param itemLink string The item link to analyze
 ---@return SocketGemInfo[]? gemInfo Array of gem information including empty sockets
+local gemRequestTooltip
+
+local function RequestGemInfo(itemLink)
+	if not gemRequestTooltip then
+		gemRequestTooltip = CreateFrame("GameTooltip", "WTInspectGemRequestTooltip", nil, "GameTooltipTemplate")
+	end
+	gemRequestTooltip:SetOwner(E.UIParent, "ANCHOR_NONE")
+	gemRequestTooltip:SetHyperlink(itemLink)
+	gemRequestTooltip:Hide()
+end
+
 local function GetItemGemInfo(itemLink)
 	local info = {} ---@type SocketGemInfo[]
 	local stats = GetItemStats(itemLink)
 
-	if not stats then
-		return info
-	end
-
-	for key, num in pairs(stats) do
-		if strfind(key, "EMPTY_SOCKET_", 1, true) then
-			for _ = 1, num do
-				tinsert(info, { name = _G[key] or EMPTY })
+	if stats then
+		for key, num in pairs(stats) do
+			if strfind(key, "EMPTY_SOCKET_", 1, true) then
+				for _ = 1, num do
+					tinsert(info, { name = _G[key] or EMPTY })
+				end
 			end
 		end
 	end
+
+	local gemFields = { strmatch(itemLink, "item:%-?%d+:%-?%d+:(%-?%d+):(%-?%d+):(%-?%d+):(%-?%d+)") }
+	local pending = false
 	for i = 1, 4 do
 		local name, link = GetItemGem(itemLink, i)
 		if link then
@@ -300,10 +312,17 @@ local function GetItemGemInfo(itemLink)
 			else
 				tinsert(info, { name = name, link = link })
 			end
+		elseif (tonumber(gemFields[i]) or 0) ~= 0 then
+			pending = true
 		end
 	end
 
-	return info
+	-- GetItemGem returns nil for gems missing from the item cache; the item tooltip makes the client request them.
+	if pending then
+		RequestGemInfo(itemLink)
+	end
+
+	return info, pending
 end
 
 local function ParseItemLevelFromTooltipLine(text)
@@ -702,6 +721,7 @@ function I:ShowPanel(unit, parent, ilevel)
 	end
 
 	local maxLabelTextWidth, maxItemLevelTextWidth, maxItemNameTextWidth = 30, 0, 0
+	local gemsPending = false
 
 	for displayIndex, slotInfo in ipairs(DISPLAY_SLOTS) do
 		local line = frame.Lines[displayIndex]
@@ -779,7 +799,12 @@ function I:ShowPanel(unit, parent, ilevel)
 		end
 
 		if self.db.gemIcon.enable then
-			local gemSocketInfo = itemInfo and GetItemGemInfo(itemInfo.link) or {}
+			local gemSocketInfo, pending
+			if itemInfo then
+				gemSocketInfo, pending = GetItemGemInfo(itemInfo.link)
+			end
+			gemSocketInfo = gemSocketInfo or {}
+			gemsPending = gemsPending or pending
 
 			for _, data in ipairs(gemSocketInfo) do
 				local icon = circleIconPool:Acquire()
@@ -823,6 +848,21 @@ function I:ShowPanel(unit, parent, ilevel)
 
 	frame:Width(lineWidth + 15 * 2)
 	frame:Show()
+
+	local guid = UnitGUID(unit)
+	if frame.gemRetryGUID ~= guid or not gemsPending then
+		frame.gemRetryGUID = guid
+		frame.gemRetries = 0
+	end
+
+	if gemsPending and frame.gemRetries < 3 then
+		frame.gemRetries = frame.gemRetries + 1
+		E:Delay(1, function()
+			if frame:IsShown() and frame.unit == unit and UnitGUID(unit) == guid then
+				self:ShowPanel(unit, parent, ilevel)
+			end
+		end)
+	end
 
 	return frame
 end

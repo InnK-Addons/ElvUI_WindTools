@@ -21,6 +21,8 @@ local GetAvailableTitle = GetAvailableTitle
 local GetGossipActiveQuests = GetGossipActiveQuests
 local GetGossipAvailableQuests = GetGossipAvailableQuests
 local GetGossipOptions = GetGossipOptions
+local GetNumTrackingTypes = GetNumTrackingTypes
+local GetTrackingInfo = GetTrackingInfo
 local GetNumActiveQuests = GetNumActiveQuests
 local GetNumAvailableQuests = GetNumAvailableQuests
 local GetNumQuestChoices = GetNumQuestChoices
@@ -79,6 +81,16 @@ end
 
 local function IsRepeatableQuestFrame()
 	return QuestIsDaily() or QuestIsWeekly() or IsRepeatableQuest(GetTitleText())
+end
+
+local function IsTrackingTrivialQuests()
+	for index = 1, GetNumTrackingTypes() do
+		local name, _, active = GetTrackingInfo(index)
+		if name == _G.MINIMAP_TRACKING_TRIVIAL_QUESTS then
+			return active and true or false
+		end
+	end
+	return false
 end
 
 ---@return boolean
@@ -164,7 +176,7 @@ local function AcceptGossipQuest(...)
 			repeatableQuests[title] = true
 		end
 
-		if not isTrivial and TI:EnableOnQuest(isRepeatableQuest) then
+		if (not isTrivial or IsTrackingTrivialQuests()) and TI:EnableOnQuest(isRepeatableQuest) then
 			SelectGossipAvailableQuest((i + 4) / 5)
 			return
 		end
@@ -194,7 +206,7 @@ function TI:QUEST_GREETING()
 			repeatableQuests[title] = true
 		end
 
-		if not isTrivial and self:EnableOnQuest(isRepeatableQuest) and not self:IsPaused("ACCEPT") then
+		if (not isTrivial or IsTrackingTrivialQuests()) and self:EnableOnQuest(isRepeatableQuest) and not self:IsPaused("ACCEPT") then
 			SelectAvailableQuest(index)
 			return
 		end
