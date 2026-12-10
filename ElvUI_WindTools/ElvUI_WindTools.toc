@@ -1,6 +1,6 @@
 ## Interface: 30300
 ## Author: Accidev
-## Version: 4.43
+## Version: 4.44
 ## Title: |cff1784d1ElvUI|r |cff5385edW|r|cff5094eai|r|cff4da4e7n|r|cff4ab4e4d|r|cff47c0e1T|r|cff44cbdfo|r|cff41d7ddo|r|cff41d7ddl|r|cff41d7dds|r
 ## Notes: Customizable enhancements for ElvUI.
 ## Notes-ruRU: Добавляет множество улучшенных функций в ElvUI и даёт возможность их гибко настраивать.
