@@ -9,6 +9,7 @@ local tInsertUnique = tInsertUnique
 local tonumber = tonumber
 
 local GetAchievementInfo = GetAchievementInfo
+local GetSpellInfo = GetSpellInfo
 local UnitIsPlayer = UnitIsPlayer
 
 local C_Unit_GetFactionInfo = C_Unit.GetFactionInfo
@@ -47,7 +48,10 @@ local function HookIconTooltip(tt)
 	end)
 	tt:HookScript("OnTooltipSetSpell", function(tooltip)
 		local name, _, id = tooltip:GetSpell()
-		AddTitleIcon(tooltip, GetSpellTexture(id or name))
+		local spell = (tonumber(id) or 0) > 0 and id or name
+		if not spell then return end
+		local _, _, icon = GetSpellInfo(spell)
+		AddTitleIcon(tooltip, icon)
 	end)
 	hooksecurefunc(tt, "SetHyperlink", function(tooltip, link)
 		local id = tonumber(link and link:match("^achievement:(%d+)"))
