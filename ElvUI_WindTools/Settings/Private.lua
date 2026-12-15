@@ -96,6 +96,7 @@ V.maps = {
 V.misc = {
 	keybindTextAbove = false,
 	autoToggleChatBubble = false,
+	rouletteDiamonds = true,
 	rouletteHistory = true,
 	---@class PrivateDB.misc.moveFrames
 	moveFrames = {

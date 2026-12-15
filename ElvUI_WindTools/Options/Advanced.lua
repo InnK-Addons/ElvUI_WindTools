@@ -824,6 +824,17 @@ options.reset = {
 						end)
 					end,
 				},
+				jokes = {
+					order = 9,
+					type = "execute",
+					name = L["Jokes"],
+					func = function()
+						E:StaticPopup_Show("WINDTOOLS_RESET_MODULE", L["Jokes"], nil, function()
+							E.private.WT.misc.rouletteDiamonds = V.misc.rouletteDiamonds
+							W.Modules.Misc:UpdateRouletteDiamonds()
+						end)
+					end,
+				},
 			},
 		},
 		resetAllModules = {

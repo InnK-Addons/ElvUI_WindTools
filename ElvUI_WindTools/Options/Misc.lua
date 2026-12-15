@@ -1682,3 +1682,25 @@ options.keybindAlias = {
 		},
 	},
 }
+
+options.jokes = {
+	order = 12,
+	type = "group",
+	name = L["Jokes"],
+	args = {
+		rouletteDiamonds = {
+			order = 1,
+			type = "toggle",
+			name = L["Nothing but Black Diamonds"],
+			desc = L["Fill Julia's roulette reel with Black Diamonds. Only the winning card shows the actual prize. This visual effect does not change rewards or odds."],
+			width = "full",
+			get = function()
+				return E.private.WT.misc.rouletteDiamonds
+			end,
+			set = function(_, value)
+				E.private.WT.misc.rouletteDiamonds = value
+				M:UpdateRouletteDiamonds()
+			end,
+		},
+	},
+}
