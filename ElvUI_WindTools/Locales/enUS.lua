@@ -500,6 +500,7 @@ L["Get Best Reward"] = true
 L["Glow Effect"] = true
 L["Goodbye"] = true
 L["Gossip Frame"] = true
+L["Fade a color over the filled part of health and power bars. Use white to lighten the bar or black to darken it."] = true
 L["Gradient"] = true
 L["Gradient Color 1"] = true
 L["Gradient Color 2"] = true

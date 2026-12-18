@@ -874,6 +874,14 @@ P.tooltips = {
 
 ---@class ProfileDB.unitFrames
 P.unitFrames = {
+	gradient = {
+		health = false,
+		power = false,
+		orientation = "HORIZONTAL",
+		reverse = false,
+		color = { r = 1, g = 1, b = 1 },
+		opacity = 0.3,
+	},
 	---@class ProfileDB.unitFrames.nameClip
 	nameClip = {
 		enable = false,

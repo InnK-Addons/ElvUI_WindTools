@@ -6,6 +6,7 @@ local C = W.Utilities.Color
 local A = W:GetModule("Absorb") ---@class Absorb
 local NC = W:GetModule("NameClip") ---@class NameClip
 local CT = W:GetModule("ChatText")
+local Gradient = W:GetModule("UnitFrameGradient")
 
 local format = format
 local pairs = pairs
@@ -493,6 +494,73 @@ local function GetNameClipUnitGroup(unitKey, order, name)
 		},
 	}
 end
+
+options.gradient = {
+	order = 5,
+	type = "group",
+	name = L["Gradient"],
+	get = function(info)
+		return E.db.WT.unitFrames.gradient[info[#info]]
+	end,
+	set = function(info, value)
+		E.db.WT.unitFrames.gradient[info[#info]] = value
+		Gradient:ProfileUpdate()
+	end,
+	args = {
+		description = {
+			order = 1,
+			type = "description",
+			name = L["Fade a color over the filled part of health and power bars. Use white to lighten the bar or black to darken it."],
+			fontSize = "medium",
+		},
+		health = { order = 2, type = "toggle", name = L["Health"] },
+		power = { order = 3, type = "toggle", name = L["Power"] },
+		appearance = {
+			order = 4,
+			type = "group",
+			name = L["Gradient"],
+			inline = true,
+			disabled = function()
+				local db = E.db.WT.unitFrames.gradient
+				return not (db.health or db.power)
+			end,
+			args = {
+				orientation = {
+					order = 1,
+					type = "select",
+					name = L["Orientation"],
+					values = { HORIZONTAL = L["Horizontal"], VERTICAL = L["Vertical"] },
+				},
+				reverse = { order = 2, type = "toggle", name = L["Inverse Direction"] },
+				color = {
+					order = 3,
+					type = "color",
+					name = L["Color"],
+					hasAlpha = false,
+					get = function()
+						local c = E.db.WT.unitFrames.gradient.color
+						local default = P.unitFrames.gradient.color
+						return c.r, c.g, c.b, nil, default.r, default.g, default.b
+					end,
+					set = function(_, r, g, b)
+						local c = E.db.WT.unitFrames.gradient.color
+						c.r, c.g, c.b = r, g, b
+						Gradient:ProfileUpdate()
+					end,
+				},
+				opacity = {
+					order = 4,
+					type = "range",
+					name = L["Opacity"],
+					min = 0,
+					max = 1,
+					step = 0.01,
+					isPercent = true,
+				},
+			},
+		},
+	},
+}
 
 options.nameClip = {
 	order = 4,
