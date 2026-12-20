@@ -14,6 +14,9 @@ local GetSpellInfo = GetSpellInfo
 local GetTime = GetTime
 
 local COMBATLOG_OBJECT_REACTION_HOSTILE = COMBATLOG_OBJECT_REACTION_HOSTILE
+local COMBATLOG_OBJECT_REACTION_NEUTRAL = COMBATLOG_OBJECT_REACTION_NEUTRAL
+
+local HOSTILE_OR_NEUTRAL = COMBATLOG_OBJECT_REACTION_HOSTILE + COMBATLOG_OBJECT_REACTION_NEUTRAL
 
 local COLUMN, SPACING = 5, 6
 
@@ -103,7 +106,7 @@ end
 
 function IT:COMBAT_LOG_EVENT_UNFILTERED(_, _, subEvent, _, _, sourceFlags, _, _, _, spellID)
 	local duration = subEvent == "SPELL_CAST_SUCCESS" and spellList[spellID]
-	if not duration or band(sourceFlags, COMBATLOG_OBJECT_REACTION_HOSTILE) ~= COMBATLOG_OBJECT_REACTION_HOSTILE then
+	if not duration or band(sourceFlags, HOSTILE_OR_NEUTRAL) == 0 then
 		return
 	end
 
@@ -145,6 +148,7 @@ function IT:Initialize()
 	self.header = CreateFrame("Frame", "WTInterruptTracker", E.UIParent)
 	self.header:Size(self.db.size)
 	self.header:Point("CENTER", E.UIParent, "CENTER", -300, 50)
+	self.header:Show()
 
 	E:CreateMover(
 		self.header,
