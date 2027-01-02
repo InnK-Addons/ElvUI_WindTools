@@ -1,6 +1,6 @@
 local W, F, E, L = unpack((select(2, ...))) ---@type WindTools, Functions, ElvUI, LocaleTable
 local Tags = W:NewModule("Tags") ---@class Tags: AceModule
-local RangeCheck = E.Libs.RangeCheck
+local RangeCheck = LibStub("LibRangeCheck-2.0")
 local C = W.Utilities.Color
 
 local floor = floor
@@ -167,13 +167,13 @@ function Tags:Initialize()
 	-- Range
 	E:AddTag("range:expectation", 0.1, function(unit)
 		if RangeCheck and UnitIsConnected(unit) and not UnitIsUnit(unit, "player") then
-			local minRange, maxRange = RangeCheck:GetRange(unit, true)
+			local minRange, maxRange = RangeCheck:GetRange(unit)
 			return minRange and maxRange and format("%s", floor((minRange + maxRange) / 2)) or ""
 		end
 	end)
 
 	-- Smart power
-	E:AddTag("smart-power", "UNIT_DISPLAYPOWER UNIT_MAXENERGY UNIT_MAXFOCUS UNIT_MAXMANA UNIT_MAXRAGE UNIT_ENERGY UNIT_FOCUS UNIT_MANA UNIT_RAGE UNIT_MAXRUNIC_POWER UNIT_RUNIC_POWER", function(unit)
+	E:AddTag("smart-power", "UNIT_DISPLAYPOWER UNIT_POWER_FREQUENT UNIT_MAXPOWER", function(unit)
 		if UnitPowerType(unit) == SPELL_POWER_MANA then
 			return format("%d%%", PowerPercent(unit))
 		end
@@ -181,7 +181,7 @@ function Tags:Initialize()
 		return UnitPower(unit)
 	end)
 
-	E:AddTag("smart-power-nosign", "UNIT_DISPLAYPOWER UNIT_MAXENERGY UNIT_MAXFOCUS UNIT_MAXMANA UNIT_MAXRAGE UNIT_ENERGY UNIT_FOCUS UNIT_MANA UNIT_RAGE UNIT_MAXRUNIC_POWER UNIT_RUNIC_POWER", function(unit)
+	E:AddTag("smart-power-nosign", "UNIT_DISPLAYPOWER UNIT_POWER_FREQUENT UNIT_MAXPOWER", function(unit)
 		if UnitPowerType(unit) == SPELL_POWER_MANA then
 			return format("%d", PowerPercent(unit))
 		end

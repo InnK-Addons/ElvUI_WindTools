@@ -12,4 +12,4 @@ function S:WardrobeFrame()
 	self:CreateShadow(_G.WardrobeOutfitEditFrame)
 end
 
-S:AddCallback("WardrobeFrame")
+S:AddCallbackForAddon("Blizzard_PetJournal", "WardrobeFrame")

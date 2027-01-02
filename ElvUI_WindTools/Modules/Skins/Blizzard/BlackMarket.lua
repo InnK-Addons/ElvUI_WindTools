@@ -11,4 +11,4 @@ function S:Blizzard_BlackMarketUI()
 	self:CreateShadow(_G.BlackMarketFrame)
 end
 
-S:AddCallback("Blizzard_BlackMarketUI")
+S:AddCallbackForAddon("Blizzard_BlackMarketUI")

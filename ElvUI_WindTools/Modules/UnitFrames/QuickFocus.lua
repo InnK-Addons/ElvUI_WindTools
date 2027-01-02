@@ -116,8 +116,7 @@ function QF:Initialize()
 	end)
 
 	self:RegisterEvent("PLAYER_REGEN_ENABLED")
-	self:RegisterEvent("PARTY_MEMBERS_CHANGED", "SetupAllFrames")
-	self:RegisterEvent("RAID_ROSTER_UPDATE", "SetupAllFrames")
+	self:RegisterEvent("GROUP_ROSTER_UPDATE", "SetupAllFrames")
 	self:WaitUnitframesLoad()
 end
 

@@ -9,11 +9,13 @@ function S:Blizzard_InspectUI()
 	end
 
 	self:CreateShadow(_G.InspectFrame)
-	for i = 1, _G.InspectFrame.numTabs do
+	for i = 1, _G.InspectFrame.numTabs or 5 do
 		self:ReskinTab(_G["InspectFrameTab" .. i])
 	end
 
-	self:CreateShadow(_G.InspectPaperDollFrame.ViewButton)
+	if _G.InspectPaperDollFrame.ViewButton then
+		self:CreateShadow(_G.InspectPaperDollFrame.ViewButton)
+	end
 end
 
 S:AddCallbackForAddon("Blizzard_InspectUI")

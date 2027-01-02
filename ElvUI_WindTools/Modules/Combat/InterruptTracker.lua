@@ -101,7 +101,7 @@ local function Expire(entry)
 	end
 end
 
-function IT:COMBAT_LOG_EVENT_UNFILTERED(_, _, subEvent, _, _, sourceFlags, _, _, _, spellID)
+function IT:COMBAT_LOG_EVENT_UNFILTERED(_, _, subEvent, _, _, _, sourceFlags, _, _, _, _, _, spellID)
 	local duration = subEvent == "SPELL_CAST_SUCCESS" and spellList[spellID]
 	if not duration or band(sourceFlags, COMBATLOG_OBJECT_REACTION_HOSTILE) ~= COMBATLOG_OBJECT_REACTION_HOSTILE then
 		return

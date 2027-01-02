@@ -11,4 +11,4 @@ function S:Blizzard_ChallengesUI()
 	self:CreateShadow(_G.ChallengesKeystoneFrame)
 end
 
-S:AddCallback("Blizzard_ChallengesUI")
+S:AddCallbackForAddon("Blizzard_ChallengesUI")

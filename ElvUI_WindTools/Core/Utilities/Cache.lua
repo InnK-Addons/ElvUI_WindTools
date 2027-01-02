@@ -10,9 +10,7 @@ local wipe = wipe
 
 local Mixin = Mixin
 
-local function C_Timer_NewTicker(...)
-	return C_Timer:NewTicker(...)
-end
+local C_Timer_NewTicker = C_Timer.NewTicker
 
 ---@class CacheConfig Configuration for cache instance
 ---@field defaultTTL number Default time-to-live in seconds (0 = no expiration)

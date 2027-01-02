@@ -33,14 +33,14 @@ function S:Blizzard_EncounterJournal()
 	self:CreateShadow(_G.EncounterJournal)
 
 	-- Bottom tabs
-	for i = 1, _G.EncounterJournal.numTabs do
+	for i = 1, _G.EncounterJournal.numTabs or 0 do
 		self:ReskinTab(_G["EncounterJournalTab" .. i])
 	end
 
 	-- Encounter info tabs
 	local info = _G.EncounterJournal.encounter.info
 	local tabPositions = {
-		overviewTab = { "TOPLEFT", _G.EncounterJournalEncounterFrameInfo, "TOPRIGHT", 13, -55 },
+		overviewTab = { "TOPLEFT", info, "TOPRIGHT", 13, -55 },
 		lootTab = { "TOPLEFT", info.overviewTab, "BOTTOMLEFT", 0, -4 },
 		bossTab = { "TOPLEFT", info.lootTab, "BOTTOMLEFT", 0, -4 },
 		modelTab = { "TOPLEFT", info.bossTab, "BOTTOMLEFT", 0, -4 },

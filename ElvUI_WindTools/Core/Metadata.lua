@@ -15,7 +15,7 @@ E.myClassColor = E.myClassColor or E:ClassColor(E.myclass, true)
 W.Title = L["WindTools"]
 
 -- Environment
-W.SupportElvUIVersion = 9.0914
+W.SupportElvUIVersion = 9.1001
 W.UseKeyDown = GetCVar("ActionButtonUseKeyDown") == "1"
 
 -- Game

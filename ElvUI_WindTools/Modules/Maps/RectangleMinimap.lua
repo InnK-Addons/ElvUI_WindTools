@@ -18,7 +18,7 @@ local Minimap = _G.Minimap
 local LOCATION_HEIGHT = 22
 
 function RM:SetHereBeDragonsPinShown(pin, isShown)
-	local forceShown = not self.db or not self.db.enable or not self.db.fixHereBeDragons
+	local forceShown = not self.db or not self.db.enable or M.db.circle or not self.db.fixHereBeDragons
 	if isShown or forceShown then
 		if pin.__windHidden then
 			pin:SetAlpha(1, true)
@@ -98,7 +98,8 @@ function RM:ChangeShape()
 	local holder = M.MapHolder
 	local panel = _G.MinimapPanel
 
-	local fileID = self.db.enable and self.db.heightPercentage and min(max(floor(self.db.heightPercentage * 128), 32), 128) or 128
+	local rectangular = self.db.enable and not M.db.circle
+	local fileID = rectangular and self.db.heightPercentage and min(max(floor(self.db.heightPercentage * 128), 32), 128) or 128
 	local texturePath = format([[Interface\AddOns\ElvUI_WindTools\Media\Textures\MinimapMasks\%d.tga]], fileID)
 	local heightPct = fileID / 128
 	local newHeight = E.MinimapSize * heightPct
@@ -135,8 +136,13 @@ function RM:ChangeShape()
 	mover:SetClampRectInsets(0, 0, topOver, -bottomOver)
 
 	-- Update mask
-	Minimap:SetMaskTexture([[Textures\MinimapMask]])
-	Minimap:SetMaskTexture(texturePath)
+	if rectangular then
+		Minimap:SetMaskTexture(texturePath)
+	else
+		-- Reset the crop and hit area as well as the mask when changing shapes.
+		M:SetMinimapMask(not M.db.circle)
+	end
+	Minimap.backdrop:SetShown(not M.db.circle)
 	Minimap:SetHitRectInsets(0, 0, halfDiff, halfDiff)
 
 	-- Update the size and position of the Minimap
@@ -165,7 +171,7 @@ function RM:UpdateMiniMapHolderAndMover(aboveSize)
 	local mWidth, mHeight = _G.Minimap:GetWidth(), self.effectiveHeight
 	local bWidth, bHeight = E:Scale(E.PixelMode and 2 or 6), E:Scale(E.PixelMode and 2 or 8)
 	local panelSize, joinPanel = (panel:IsShown() and panel:GetHeight()) or E:Scale(E.PixelMode and 1 or -1), E:Scale(1)
-	local HEIGHT, WIDTH = (mHeight * scale) + (panelSize - joinPanel) + aboveSize, mWidth * scale
+	local HEIGHT, WIDTH = (mHeight * scale) + (panelSize - joinPanel) + aboveSize * scale, mWidth * scale
 
 	holder:Size(WIDTH + bWidth, HEIGHT + bHeight)
 	mover:Size(WIDTH + bWidth, HEIGHT + bHeight)

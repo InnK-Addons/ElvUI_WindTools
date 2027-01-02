@@ -10,7 +10,7 @@ local print = print
 local tremove = tremove
 local wipe = wipe
 
-local FriendsFrame_Update = FriendsFrame_Update
+local FriendsList_Update = FriendsList_Update
 
 local CB = W:GetModule("ChatBar")
 local CL = W:GetModule("ChatLink")
@@ -1224,7 +1224,7 @@ options.friendList = {
 	end,
 	set = function(info, value)
 		E.db.WT.social.friendList[info[#info]] = value
-		FriendsFrame_Update()
+		FriendsList_Update()
 	end,
 	args = {
 		desc = {
@@ -1266,7 +1266,7 @@ options.friendList = {
 			end,
 			set = function(info, value)
 				E.db.WT.social.friendList.textures[info[#info]] = value
-				FriendsFrame_Update()
+				FriendsList_Update()
 			end,
 			disabled = function()
 				return not E.db.WT.social.friendList.enable
@@ -1327,7 +1327,7 @@ options.friendList = {
 					end,
 					set = function(info, value)
 						E.db.WT.social.friendList.nameFont[info[#info]] = value
-						FriendsFrame_Update()
+						FriendsList_Update()
 					end,
 					args = {
 						name = {
@@ -1384,7 +1384,7 @@ options.friendList = {
 					end,
 					set = function(_, value)
 						E.db.WT.social.friendList.hideRealm = value
-						FriendsFrame_Update()
+						FriendsList_Update()
 					end,
 				},
 				font = {
@@ -1396,7 +1396,7 @@ options.friendList = {
 					end,
 					set = function(info, value)
 						E.db.WT.social.friendList.infoFont[info[#info]] = value
-						FriendsFrame_Update()
+						FriendsList_Update()
 					end,
 					args = {
 						name = {
@@ -1442,7 +1442,7 @@ options.friendList = {
 							end,
 							set = function(_, r, g, b)
 								E.db.WT.social.friendList.areaColor = { r = r, g = g, b = b }
-								FriendsFrame_Update()
+								FriendsList_Update()
 							end,
 						},
 					},
@@ -1507,7 +1507,7 @@ options.smartTab = {
 				battleground = {
 					order = 2,
 					type = "toggle",
-					name = L["Battleground"],
+					name = L["Instance Chat"],
 				},
 				raidWarning = {
 					order = 3,

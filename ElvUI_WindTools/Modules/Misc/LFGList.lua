@@ -32,12 +32,12 @@ local FauxScrollFrame_Update = FauxScrollFrame_Update
 local GameTooltip = GameTooltip
 local GameTooltip_Hide = GameTooltip_Hide
 local GetItemLevelColor = GetItemLevelColor
-local GetNumRaidMembers = GetNumRaidMembers
 local GetSpecializationInfoForClassID = GetSpecializationInfoForClassID
 local GetTime = GetTime
 local HandleURL = HandleURL
 local IsAddOnLoaded = IsAddOnLoaded
 local IsIgnored = IsIgnored
+local IsInRaid = IsInRaid
 
 local C_Inspect_GetArmoryCharacterLink = C_Inspect.GetArmoryCharacterLink
 local C_LFGList_GetApplicantMemberInfo = C_LFGList.GetApplicantMemberInfo
@@ -584,8 +584,8 @@ end
 
 function LL:CreateFilterPanel()
 	local db = self.db.filter
-	local parent = _G.LFDParentFrame
-	local panel = CreateFrame("Frame", "WTLFGListFilterPanel", _G.LFGListFrame.SearchPanel)
+	local parent = _G.LFGListFrame
+	local panel = CreateFrame("Frame", "WTLFGListFilterPanel", parent.SearchPanel)
 	panel:Size(456, parent:GetHeight())
 	panel:Point("TOPLEFT", parent, "TOPRIGHT", 5, 0)
 	panel:SetTemplate("Transparent")
@@ -630,7 +630,7 @@ function LL:CreateFilterPanel()
 
 	local function dropdown(key, text, tip, options, x, y)
 		local title = label(text, x, y - 6)
-		local button = CreateFrame("Button", "WTLFGListFilter" .. key, panel, "WowStyle1DropdownTemplate")
+		local button = CreateFrame("DropdownButton", "WTLFGListFilter" .. key, panel, "WowStyle1DropdownTemplate")
 		button:Point("TOPLEFT", panel, "TOPLEFT", x + 84, y)
 		S:Proxy("HandleDropDownBox", button, 126)
 		button:SetupMenu(function(_, root)
@@ -935,7 +935,7 @@ function LL:UpdateBrowseButtons()
 
 	local frame = _G.LFGListFrame
 	local button = frame.SearchPanel.BackToGroupButton
-	button:SetText(GetNumRaidMembers() > 0 and L["Return to my raid"] or L["Return to my group"])
+	button:SetText(IsInRaid() and L["Return to my raid"] or L["Return to my group"])
 	button:SetWidth(max(144, button:GetTextWidth() + 24))
 	button:Show()
 	frame.SearchPanel.BackButton:Hide()

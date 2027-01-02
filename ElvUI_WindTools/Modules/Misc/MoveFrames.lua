@@ -16,17 +16,10 @@ local RunNextFrame = RunNextFrame
 
 local BlizzardFrames = {
 	"AlliedRacesFrame",
-	"AuctionHouseFrame",
-	"AudioOptionsFrame",
 	"BankFrame",
 	"BattlePassFrame",
-	"BlackMarketFrame",
-	"ChallengesFrame",
-	"ChallengesKeystoneFrame",
 	"ChatConfigFrame",
 	"CinematicFrame",
-	"ClassTrainerFrame",
-	"CollectionsJournal",
 	"ContainerFrame1",
 	"ContainerFrameCombinedBags",
 	"DeathRecapFrame",
@@ -35,31 +28,18 @@ local BlizzardFrames = {
 	"GameMenuFrame",
 	"GossipFrame",
 	"GroupLootContainer",
-	"GuildFrame",
 	"GuildInviteFrame",
 	"GuildRegistrarFrame",
 	"HelpFrame",
-	"InspectFrame",
-	"InspectRecipeFrame",
-	"InterfaceOptionsFrame",
-	"ItemSocketingFrame",
 	"ItemTextFrame",
-	"ItemUpgradeFrame",
-	"LadderFrame",
-	"LFDDungeonReadyDialog",
-	"LFDDungeonReadyStatus",
-	"LFDParentFrame",
+	"LFGDungeonReadyDialog",
+	"LFGDungeonReadyStatus",
 	"LFDRoleCheckPopup",
-	"LFRParentFrame",
-	"LookingForGuildFrame",
 	"LootFrame",
-	"MacroFrame",
 	"MerchantFrame",
 	"PetitionFrame",
 	"PetStableFrame",
-	"PlayerTalentFrame",
-	"PVPParentFrame",
-	"PVPUIFrame",
+	"PVEFrame",
 	"QuestFrame",
 	"QuestLogDetailFrame",
 	"QuestLogFrame",
@@ -69,25 +49,12 @@ local BlizzardFrames = {
 	"StoreFrame",
 	"TabardFrame",
 	"TaxiFrame",
-	"TimeManagerFrame",
 	"TradeFrame",
-	"TradeSkillFrame",
 	"TutorialFrame",
-	"VideoOptionsFrame",
-	"WardrobeFrame",
 	"WorldMapFrame",
-	["CalendarFrame"] = {
-		"CalendarCreateEventFrame",
-		"CalendarCreateEventInviteListScrollFrame",
-		"CalendarViewEventFrame",
-		"CalendarViewEventInviteListScrollFrame",
-		"CalendarViewHolidayFrame",
-	},
 	["CharacterFrame"] = {
 		"PaperDollFrame",
 		"ReputationFrame",
-		"TokenFrame",
-		"TokenFramePopup",
 	},
 	["EncounterJournal"] = {
 		"EncounterJournal.encounter.info.overviewScroll",
@@ -101,6 +68,34 @@ local BlizzardFrames = {
 }
 
 local BlizzardFramesOnDemand = {
+	["Blizzard_Calendar"] = {
+		["CalendarFrame"] = {
+			"CalendarCreateEventFrame",
+			"CalendarCreateEventInviteListScrollFrame",
+			"CalendarViewEventFrame",
+			"CalendarViewEventInviteListScrollFrame",
+			"CalendarViewHolidayFrame",
+		},
+	},
+	["Blizzard_AuctionHouseUI"] = { "AuctionHouseFrame" },
+	["Blizzard_BlackMarketUI"] = { "BlackMarketFrame" },
+	["Blizzard_ChallengesUI"] = { "ChallengesKeystoneFrame" },
+	["Blizzard_ClickBindingUI"] = { "ClickBindingFrame" },
+	["Blizzard_GuildUI"] = { "GuildFrame" },
+	["Blizzard_InspectUI"] = { "InspectFrame" },
+	["Blizzard_ItemSocketingUI"] = { "ItemSocketingFrame" },
+	["Blizzard_ItemUpgradeUI"] = { "ItemUpgradeFrame" },
+	["Blizzard_LookingForGuildUI"] = { "LookingForGuildFrame" },
+	["Blizzard_MacroUI"] = { "MacroFrame" },
+	["Blizzard_PetJournal"] = { "CollectionsJournal", "WardrobeFrame" },
+	["Blizzard_Settings_Shared"] = { "SettingsPanel" },
+	["Blizzard_TalentUI"] = { "PlayerTalentFrame" },
+	["Blizzard_TimeManager"] = { "TimeManagerFrame" },
+	["Blizzard_TradeSkillUI"] = { "TradeSkillFrame", "InspectRecipeFrame" },
+	["Blizzard_TrainerUI"] = { "ClassTrainerFrame" },
+	["Blizzard_TokenUI"] = {
+		["CharacterFrame"] = { "TokenFrame", "TokenFramePopup" },
+	},
 	["Blizzard_AchievementUI"] = {
 		["AchievementFrame"] = {
 			"AchievementFrameHeader",
@@ -135,7 +130,7 @@ local function GetFrame(frameOrName)
 			frame = _G
 			local path = { strsplit(".", frameOrName) }
 			for i = 1, #path do
-				frame = frame[path[i]]
+				frame = frame and frame[path[i]]
 			end
 		end
 	end

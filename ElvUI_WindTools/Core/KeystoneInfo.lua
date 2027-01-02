@@ -90,11 +90,9 @@ function KI:DelayedCheckPlayerKeystone()
 	end
 end
 
-function KI:CHALLENGE_MODE_COMPLETED()
-	self:CheckPlayerKeystone()
-end
-
-E:RegisterEventForObject("CHALLENGE_MODE_COMPLETED", KI, KI.CHALLENGE_MODE_COMPLETED)
+-- The bag link and server-side keystone data may arrive in different frames.
+E:RegisterEventForObject("MYTHIC_PLUS_EX_OWNED_KEYSTONE_UPDATE", KI, KI.DelayedCheckPlayerKeystone)
+E:RegisterEventForObject("CHALLENGE_MODE_EX_COMPLETED", KI, KI.DelayedCheckPlayerKeystone)
 KI:RegisterEvent("BAG_UPDATE", "DelayedCheckPlayerKeystone")
 KI:RegisterEvent("ITEM_PUSH", "DelayedCheckPlayerKeystone")
 

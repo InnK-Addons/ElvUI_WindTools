@@ -55,6 +55,10 @@ function QK:ProfileUpdate()
 	end
 end
 
-QK.Initialize = QK.ProfileUpdate
+function QK:Initialize()
+	EventUtil.ContinueOnAddOnLoaded("Blizzard_ChallengesUI", function()
+		self:ProfileUpdate()
+	end)
+end
 
 W:RegisterModule(QK:GetName())

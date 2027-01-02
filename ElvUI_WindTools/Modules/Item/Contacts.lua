@@ -6,7 +6,9 @@ local MF = W.Modules.MoveFrames ---@type MoveFrames
 local C = W.Utilities.Color
 
 local _G = _G
-local floor = floor
+local ceil = ceil
+local max = max
+local min = min
 local format = format
 local pairs = pairs
 local sort = sort
@@ -195,7 +197,7 @@ function CT:ConstructButtons()
 	toggleButton:Size(24)
 	SetButtonTexture(toggleButton, W.Media.Icons.list)
 	SetButtonTooltip(toggleButton, F.GetWindStyleText(L["Toggle Contacts"]))
-	toggleButton:Point("RIGHT", _G.Postal_ModuleMenuButton or _G.MailFrameCloseButton, "LEFT", -4, 0)
+	toggleButton:Point("RIGHT", _G.Postal_ModuleMenuButton or _G.MailFrame.CloseButton, "LEFT", -4, 0)
 	toggleButton:RegisterForClicks("AnyUp")
 
 	toggleButton:SetScript("OnClick", function()
@@ -347,7 +349,7 @@ function CT:ConstructPageController()
 	slider:SetMinMaxValues(1, 10)
 
 	slider:SetScript("OnValueChanged", function(_, newValue)
-		if newValue then
+		if newValue and newValue ~= currentPageIndex then
 			currentPageIndex = newValue
 			self:UpdatePage(currentPageIndex)
 		end
@@ -389,8 +391,14 @@ function CT:SetButtonTooltip(button)
 	GameTooltip:ClearLines()
 	GameTooltip:SetOwner(button, "ANCHOR_BOTTOMRIGHT", 8, 20)
 	GameTooltip:SetText(button.name or "")
-	GameTooltip:AddDoubleLine(L["Name"], button.name or "", 1, 1, 1, GetClassColor(button.class))
-	GameTooltip:AddDoubleLine(L["Realm"], button.realm or "", 1, 1, 1, unpack(E.media.rgbvaluecolor))
+	local r, g, b = 1, 1, 1
+	if button.class then
+		r, g, b = GetClassColor(button.class)
+	end
+	GameTooltip:AddDoubleLine(L["Name"], button.name or "", 1, 1, 1, r, g, b)
+	if button.realm and button.realm ~= "" then
+		GameTooltip:AddDoubleLine(L["Realm"], button.realm, 1, 1, 1, unpack(E.media.rgbvaluecolor))
+	end
 
 	if button.faction then
 		local text, r, g, b
@@ -419,6 +427,9 @@ end
 
 function CT:UpdatePage(pageIndex)
 	local numData = data and #data or 0
+	local pages = max(1, ceil(numData / 14))
+	pageIndex = max(1, min(pageIndex, pages))
+	currentPageIndex = pageIndex
 
 	-- Name buttons
 	if numData ~= 0 then
@@ -441,8 +452,12 @@ function CT:UpdatePage(pageIndex)
 					button.class = temp.class
 					button.faction = temp.faction
 				end
-				button:SetText(button.class and C.StringWithClassColor(button.name, button.class) or button.name)
-				button:Show()
+				if button.name and button.name ~= "" then
+					button:SetText(button.class and C.StringWithClassColor(button.name, button.class) or button.name)
+					button:Show()
+				else
+					button:Hide()
+				end
 			else
 				button.dType = nil
 				button:Hide()
@@ -469,9 +484,9 @@ function CT:UpdatePage(pageIndex)
 	end
 
 	-- Slider
+	self.slider:SetMinMaxValues(1, pages)
 	self.slider:SetValue(pageIndex)
-	self.slider:SetMinMaxValues(1, floor(numData / 14) + 1)
-	self.slider.pageIndicater:SetText(format("%d / %d", pageIndex, floor(numData / 14) + 1))
+	self.slider.pageIndicater:SetText(format("%d / %d", pageIndex, pages))
 
 	if numData <= 14 then
 		self.slider:Hide()

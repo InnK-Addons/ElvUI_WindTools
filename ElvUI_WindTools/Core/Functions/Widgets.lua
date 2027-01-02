@@ -5,6 +5,7 @@ W, F, E = unpack((select(2, ...)))
 local S = W.Modules.Skins ---@class Skins
 
 local _G = _G
+local ipairs = ipairs
 local type = type
 local unpack = unpack
 
@@ -13,6 +14,33 @@ local CreateFrame = CreateFrame
 ---@cast F Functions
 
 F.Widgets = {}
+
+-- Reborn updates the whole list. Scrolling calls the copy saved by FriendsFrame_OnLoad.
+function F.Widgets.HookFriendButtons(module, callback)
+	local scroll = _G.FriendsFrameFriendsScrollFrame
+	if not scroll then
+		return
+	end
+
+	local function UpdateButtons()
+		if not scroll.buttons then
+			return
+		end
+		for _, button in ipairs(scroll.buttons) do
+			if button:IsShown() then
+				callback(button)
+			end
+		end
+	end
+
+	if type(_G.FriendsFrame_UpdateFriends) == "function" then
+		module:SecureHook("FriendsFrame_UpdateFriends", UpdateButtons)
+	end
+	if type(scroll.update) == "function" then
+		module:SecureHook(scroll, "update", UpdateButtons)
+	end
+	UpdateButtons()
+end
 
 ---Create a styled button
 ---@param parent Frame The parent frame

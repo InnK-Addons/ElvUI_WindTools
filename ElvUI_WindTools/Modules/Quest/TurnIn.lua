@@ -7,12 +7,11 @@ local format = format
 local select = select
 local strfind = strfind
 local strlen = strlen
-local strsub = strsub
 local strupper = strupper
-local tonumber = tonumber
 
 local AcceptQuest = AcceptQuest
 local CloseQuest = CloseQuest
+local C_GUID = C_GUID
 local CompleteQuest = CompleteQuest
 local ConfirmAcceptQuest = ConfirmAcceptQuest
 local GetActiveTitle = GetActiveTitle
@@ -108,9 +107,8 @@ end
 
 function TI:GetNPCID(unit)
 	local guid = UnitGUID(unit or "npc")
-	local unitType = guid and tonumber(strsub(guid, 5, 5), 16)
-	if unitType and (unitType % 8 == 3 or unitType % 8 == 5) then
-		return tonumber(strsub(guid, 6, 12), 16)
+	if guid and (C_GUID.IsCreature(guid) or C_GUID.IsVehicle(guid)) then
+		return C_GUID.GetObjectID(guid)
 	end
 end
 
@@ -150,10 +148,10 @@ function TI:IsIgnoredNPC(npcID)
 end
 
 local function CompleteGossipQuest(...)
-	for i = 1, select("#", ...), 4 do
+	for i = 1, select("#", ...), 5 do
 		local title, _, _, isComplete = select(i, ...)
 		if isComplete and TI:EnableOnQuest(IsRepeatableQuest(title)) then
-			SelectGossipActiveQuest((i + 3) / 4)
+			SelectGossipActiveQuest((i + 4) / 5)
 			return true
 		end
 	end
@@ -169,7 +167,7 @@ local function HasSkipOption(...)
 end
 
 local function AcceptGossipQuest(...)
-	for i = 1, select("#", ...), 5 do
+	for i = 1, select("#", ...), 6 do
 		local title, _, isTrivial, isDaily, isRepeatable = select(i, ...)
 		local isRepeatableQuest = isDaily or isRepeatable
 		if title and isRepeatableQuest then
@@ -177,7 +175,7 @@ local function AcceptGossipQuest(...)
 		end
 
 		if (not isTrivial or IsTrackingTrivialQuests()) and TI:EnableOnQuest(isRepeatableQuest) then
-			SelectGossipAvailableQuest((i + 4) / 5)
+			SelectGossipAvailableQuest((i + 5) / 6)
 			return
 		end
 	end

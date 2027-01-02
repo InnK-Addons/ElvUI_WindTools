@@ -24,4 +24,5 @@
 	<Script file='4.45.lua' />
 	<Script file='4.46.lua' />
 	<Script file='4.47.lua' />
+	<Script file='4.49.lua' />
 </Ui>

@@ -5,14 +5,77 @@ local _G = _G
 local ceil = ceil
 local floor = floor
 local fmod = math.fmod
+local ipairs = ipairs
 local pairs = pairs
-local strlen = strlen
-local strsub = strsub
 local wipe = wipe
 
-local GetMapInfo = GetMapInfo
-local GetMapOverlayInfo = GetMapOverlayInfo
-local GetNumMapOverlays = GetNumMapOverlays
+local C_MapExplorationInfo = C_MapExplorationInfo
+local EventRegistry = EventRegistry
+
+-- Reborn UI map IDs for the zone textures in RevealDatabase.
+local mapFiles = {
+	[4] = "Durotar",
+	[9] = "Mulgore",
+	[11] = "Barrens",
+	[15] = "Alterac",
+	[16] = "Arathi",
+	[17] = "Badlands",
+	[19] = "BlastedLands",
+	[20] = "Tirisfal",
+	[21] = "Silverpine",
+	[22] = "WesternPlaguelands",
+	[23] = "EasternPlaguelands",
+	[24] = "Hilsbrad",
+	[26] = "Hinterlands",
+	[27] = "DunMorogh",
+	[28] = "SearingGorge",
+	[29] = "BurningSteppes",
+	[30] = "Elwynn",
+	[32] = "DeadwindPass",
+	[34] = "Duskwood",
+	[35] = "LochModan",
+	[36] = "Redridge",
+	[37] = "Stranglethorn",
+	[38] = "SwampOfSorrows",
+	[39] = "Westfall",
+	[40] = "Wetlands",
+	[41] = "Teldrassil",
+	[42] = "Darkshore",
+	[43] = "Ashenvale",
+	[61] = "ThousandNeedles",
+	[81] = "StonetalonMountains",
+	[101] = "Desolace",
+	[121] = "Feralas",
+	[141] = "Dustwallow",
+	[161] = "Tanaris",
+	[181] = "Aszhara",
+	[182] = "Felwood",
+	[201] = "UngoroCrater",
+	[241] = "Moonglade",
+	[261] = "Silithus",
+	[281] = "Winterspring",
+	[462] = "EversongWoods",
+	[463] = "Ghostlands",
+	[464] = "AzuremystIsle",
+	[465] = "Hellfire",
+	[467] = "Zangarmarsh",
+	[473] = "ShadowmoonValley",
+	[475] = "BladesEdgeMountains",
+	[476] = "BloodmystIsle",
+	[477] = "Nagrand",
+	[478] = "TerokkarForest",
+	[479] = "Netherstorm",
+	[486] = "BoreanTundra",
+	[488] = "Dragonblight",
+	[490] = "GrizzlyHills",
+	[491] = "HowlingFjord",
+	[492] = "IcecrownGlacier",
+	[493] = "SholazarBasin",
+	[495] = "TheStormPeaks",
+	[496] = "ZulDrak",
+	[499] = "Sunwell",
+	[510] = "CrystalsongForest",
+}
 
 local RevealDatabase = {
 	["Alterac"] = {
@@ -1046,31 +1109,29 @@ local function TileSize(size, index, count)
 end
 
 function WM:UpdateReveal()
-	if not self:IsHooked("WorldMapFrame_Update") then
+	if not self.pin then
 		return
 	end
 
 	local db = E.db.WT.maps.worldMap.reveal
-	local mapFileName = db.enable and _G.WorldMapFrame:IsShown() and GetMapInfo()
+	local map = _G.WorldMapFrame
+	local mapID = db.enable and map:IsShown() and map:GetMapID()
+	local mapFileName = mapFiles[mapID]
 	local overlays = mapFileName and RevealDatabase[mapFileName]
 	local count = 0
 
 	if overlays then
 		local prefix = "Interface\\WorldMap\\" .. mapFileName .. "\\"
-		local start = strlen(prefix) + 1
-
-		for i = 1, GetNumMapOverlays() do
-			local name = GetMapOverlayInfo(i)
-			if name then
-				discovered[strsub(name, start)] = true
-			end
+		-- Match the packed rectangle, since the client supplies tile IDs instead of names.
+		local explored = C_MapExplorationInfo.GetExploredMapTextures(mapID)
+		for _, area in ipairs(explored or {}) do
+			local key = area.textureWidth + area.textureHeight * 2 ^ 10 + area.offsetX * 2 ^ 20 + area.offsetY * 2 ^ 30
+			discovered[key] = true
 		end
 
 		local color = db.color
-		local detailFrame = _G.WorldMapDetailFrame
-
 		for name, info in pairs(overlays) do
-			if not discovered[name] then
+			if not discovered[info] then
 				local width, height = fmod(info, 2 ^ 10), fmod(floor(info / 2 ^ 10), 2 ^ 10)
 				local offsetX, offsetY = fmod(floor(info / 2 ^ 20), 2 ^ 10), floor(info / 2 ^ 30)
 				local numWide, numTall = ceil(width / 256), ceil(height / 256)
@@ -1084,10 +1145,11 @@ function WM:UpdateReveal()
 						count = count + 1
 						local texture = textures[count]
 						if not texture then
-							texture = detailFrame:CreateTexture(nil, "BORDER")
+							texture = self.pin:CreateTexture(nil, "BORDER")
 							textures[count] = texture
 						end
 
+						texture:ClearAllPoints()
 						texture:SetSize(pixelWidth, pixelHeight)
 						texture:SetPoint("TOPLEFT", offsetX + 256 * (k - 1), -(offsetY + 256 * (j - 1)))
 						texture:SetTexCoord(0, pixelWidth / fileWidth, 0, pixelHeight / fileHeight)
@@ -1109,17 +1171,34 @@ function WM:UpdateReveal()
 end
 
 function WM:Scale()
-	if not self.db.scale.enable then
+	if not self.db or not self.db.scale.enable then
 		return
 	end
 
 	if InCombatLockdown() then
-		F.TaskManager:AfterCombat(self.Scale, self)
+		if not self.scalePending then
+			self.scalePending = true
+			F.TaskManager:AfterCombat(self.Scale, self)
+		end
 		return
 	end
 
-	WorldMapFrame:SetClampedToScreen(true)
-	WorldMapFrame:SetScale(WORLDMAP_SETTINGS.size == WORLDMAP_WINDOWED_SIZE and self.db.scale.size or 1)
+	self.scalePending = nil
+	local map = _G.WorldMapFrame
+	map:SetClampedToScreen(true)
+	map:SetScale(map:IsMaximized() and 1 or self.db.scale.size)
+end
+
+function WM:OnMapShow()
+	-- MapExplorationDataProvider creates one permanent pin on the map canvas.
+	if not self.pin then
+		for pin in _G.WorldMapFrame:EnumeratePinsByTemplate("MapExplorationPinTemplate") do
+			self.pin = pin
+			self:SecureHook(pin, "RefreshOverlays", "UpdateReveal")
+			self:UpdateReveal()
+			break
+		end
+	end
 end
 
 function WM:Initialize()
@@ -1133,9 +1212,13 @@ function WM:Initialize()
 		return
 	end
 
-	self:Scale()
-	self:SecureHook("WorldMapFrame_ToggleWindowSize", "Scale")
-	self:SecureHook("WorldMapFrame_Update", "UpdateReveal")
+	EventUtil.ContinueOnAddOnLoaded("Blizzard_WorldMap", function()
+		EventRegistry:RegisterCallback("WorldMapMinimized", self.Scale, self)
+		EventRegistry:RegisterCallback("WorldMapMaximized", self.Scale, self)
+		EventRegistry:RegisterCallback("WorldMapOnShow", self.OnMapShow, self)
+		self:Scale()
+		self:OnMapShow()
+	end)
 end
 
 function WM:ProfileUpdate()

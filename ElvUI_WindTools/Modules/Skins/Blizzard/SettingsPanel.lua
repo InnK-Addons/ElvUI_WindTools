@@ -6,13 +6,10 @@ function S:SettingsPanel()
 		return
 	end
 
-	self:CreateShadow(_G.InterfaceOptionsFrame)
-	self:CreateShadow(_G.VideoOptionsFrame)
-	self:CreateShadow(_G.AudioOptionsFrame)
-
-	for i = 1, _G.InterfaceOptionsFrame.numTabs do
-		self:ReskinTab(_G["InterfaceOptionsFrameTab" .. i])
-	end
+	local panel = _G.SettingsPanel
+	self:CreateBackdropShadow(panel)
+	self:ReskinTab(panel.GameTab)
+	self:ReskinTab(panel.AddOnsTab)
 end
 
-S:AddCallback("SettingsPanel")
+S:AddCallbackForAddon("Blizzard_Settings_Shared", "SettingsPanel")

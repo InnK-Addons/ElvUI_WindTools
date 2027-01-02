@@ -85,7 +85,7 @@ function LFGPI.GetColoredRoleName(role)
 	return roleColors[role] and format("|cff%s%s|r", roleColors[role], roleNames[role]) or ""
 end
 
-local classList = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "DEATHKNIGHT", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
+local classList = CLASS_SORT_ORDER
 
 ---@type table<ClassFile, integer>
 local classFileToID = {}
@@ -96,8 +96,8 @@ local localizedSpecNameToID = {}
 ---@type table<ClassFile, table<string, string>>
 local localizedSpecNameToIcon = {}
 
-for classID = 1, 13 do
-	local classFile = select(2, GetClassInfo(classID)) ---@type ClassFile|nil
+for index = 1, GetNumClasses() do
+	local _, classFile, classID = GetClassInfo(index) ---@type ClassFile|nil
 
 	if classFile then
 		classFileToID[classFile] = classID
@@ -152,7 +152,7 @@ local function requestNextKeyRating()
 end
 
 local keyFrame = CreateFrame("Frame")
-keyFrame:RegisterCustomEvent("MYTHIC_PLUS_PLAYER_STAT_UPDATE")
+keyFrame:RegisterCustomEvent("MYTHIC_PLUS_EX_PLAYER_STAT_UPDATE")
 keyFrame:SetScript("OnEvent", function(_, _, loaded)
 	local name = keyPending
 	if not name then
@@ -178,8 +178,12 @@ end)
 ---@param name string
 ---@return number? rating
 function LFGPI:GetKeyRating(name)
+	if not name or name == "" then
+		return
+	end
+
 	local rating = keyRatings[name]
-	if rating == nil and name ~= "" and C_MythicPlus_IsMythicPlusActive() then
+	if rating == nil and C_MythicPlus_IsMythicPlusActive() then
 		if #keyQueue >= KEY_QUEUE_LIMIT then
 			keyRatings[tremove(keyQueue, 1)] = nil
 		end

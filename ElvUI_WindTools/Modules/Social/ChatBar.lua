@@ -22,10 +22,10 @@ local IsEveryoneAssistant = IsEveryoneAssistant
 local IsInGroup = IsInGroup
 local IsInGuild = IsInGuild
 local IsInRaid = IsInRaid
-local IsRaidOfficer = IsRaidOfficer
 local JoinPermanentChannel = JoinPermanentChannel
 local LeaveChannelByName = LeaveChannelByName
 local RandomRoll = RandomRoll
+local UnitIsGroupAssistant = UnitIsGroupAssistant
 local UnitIsGroupLeader = UnitIsGroupLeader
 
 local BUTTON_HOVER_FONT_SIZE_INCREASE = 4
@@ -40,7 +40,7 @@ local checkFunctions = {
 		return IsInRaid()
 	end,
 	RAID_WARNING = function()
-		return IsInRaid() and (UnitIsGroupLeader("player") or IsRaidOfficer() or IsEveryoneAssistant())
+		return IsInRaid() and (UnitIsGroupLeader("player") or UnitIsGroupAssistant("player") or IsEveryoneAssistant())
 	end,
 	GUILD = function()
 		return IsInGuild()
@@ -555,8 +555,7 @@ function CB:Initialize()
 	end, "WindTools,social,chatBar")
 
 	if self.db.autoHide then
-		self:RegisterEvent("PARTY_MEMBERS_CHANGED", "UpdateBar")
-		self:RegisterEvent("RAID_ROSTER_UPDATE", "UpdateBar")
+		self:RegisterEvent("GROUP_ROSTER_UPDATE", "UpdateBar")
 		self:RegisterEvent("PLAYER_GUILD_UPDATE", "UpdateBar")
 	end
 end
@@ -583,12 +582,10 @@ function CB:ProfileUpdate()
 	self.bar:Show()
 
 	if self.db.autoHide then
-		self:RegisterEvent("PARTY_MEMBERS_CHANGED", "UpdateBar")
-		self:RegisterEvent("RAID_ROSTER_UPDATE", "UpdateBar")
+		self:RegisterEvent("GROUP_ROSTER_UPDATE", "UpdateBar")
 		self:RegisterEvent("PLAYER_GUILD_UPDATE", "UpdateBar")
 	else
-		self:UnregisterEvent("PARTY_MEMBERS_CHANGED")
-		self:UnregisterEvent("RAID_ROSTER_UPDATE")
+		self:UnregisterEvent("GROUP_ROSTER_UPDATE")
 		self:UnregisterEvent("PLAYER_GUILD_UPDATE")
 	end
 end

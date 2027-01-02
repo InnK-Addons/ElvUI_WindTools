@@ -1,6 +1,6 @@
 local W, F, E, L = unpack((select(2, ...))) ---@type WindTools, Functions, ElvUI, LocaleTable
 local DT = E:GetModule("DataTexts")
-local RangeCheck = E.Libs.RangeCheck
+local RangeCheck = LibStub("LibRangeCheck-2.0")
 
 local strjoin = strjoin
 

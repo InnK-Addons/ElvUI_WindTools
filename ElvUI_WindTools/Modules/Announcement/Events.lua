@@ -41,11 +41,11 @@ function A:LFG_COMPLETION_REWARD()
 	self:DelayedGoodbye()
 end
 
-function A:CHALLENGE_MODE_COMPLETED()
+function A:CHALLENGE_MODE_EX_COMPLETED()
 	self:DelayedGoodbye()
 end
 
-function A:COMBAT_LOG_EVENT_UNFILTERED(_, _, subEvent, sourceGUID, _, _, _, _, _, spellID)
+function A:COMBAT_LOG_EVENT_UNFILTERED(_, _, subEvent, _, sourceGUID, _, _, _, _, _, _, _, spellID)
 	if subEvent == "SPELL_CAST_SUCCESS" and sourceGUID == E.myguid then
 		self:Utility(spellID)
 	end

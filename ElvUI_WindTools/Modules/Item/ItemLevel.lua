@@ -85,13 +85,13 @@ function IL:FlyoutButton()
 		local itemLocation
 
 		if flyoutSettings.useItemLocation then
-			itemLocation = button.itemLocation
+			itemLocation = button:GetItemLocation()
 		elseif
 			button.location
 			and type(button.location) == "number"
 			and not (button.location >= EQUIPMENTFLYOUT_FIRST_SPECIAL_LOCATION)
 		then
-			local player, bank, bags, slot, bag = EquipmentManager_UnpackLocation(button.location)
+			local player, bank, bags, _, slot, bag = EquipmentManager_UnpackLocation(button.location)
 			if bags then
 				itemLocation = ItemLocation:CreateFromBagAndSlot(bag, slot)
 			elseif player or bank then

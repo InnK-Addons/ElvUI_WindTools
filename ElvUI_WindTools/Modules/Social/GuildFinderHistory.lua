@@ -181,11 +181,8 @@ local function CreateButton(text, point, x)
 	return button
 end
 
-function GH:Initialize()
+local function CreateHistoryPanel()
 	local finder = _G.LookingForGuildFrame
-	if not E.private.WT.social.guildFinderHistory.enable or not finder or not _G.RequestRecruitingGuildsList then
-		return
-	end
 
 	E.PopupDialogs.WINDTOOLS_GUILD_FINDER_REQUEST = {
 		text = L["Send a request to join %s? You can add a note."],
@@ -242,7 +239,7 @@ function GH:Initialize()
 
 		remaining = LOAD_MANY_REQUESTS
 		button:Disable()
-		C_Timer:NewTicker(LOAD_MANY_INTERVAL, function()
+		C_Timer.NewTicker(LOAD_MANY_INTERVAL, function()
 			remaining = remaining - 1
 			_G.RequestRecruitingGuildsList("")
 			if remaining <= 0 then
@@ -252,7 +249,13 @@ function GH:Initialize()
 	end)
 
 	panel:SetScript("OnShow", UpdateRows)
-	E:RegisterEventForObject("LF_GUILD_BROWSE_UPDATED", panel, CollectGuilds)
+	E:RegisterEventForObject("LF_GUILD_CUSTOM_BROWSE_UPDATED", panel, CollectGuilds)
+end
+
+function GH:Initialize()
+	if E.private.WT.social.guildFinderHistory.enable then
+		EventUtil.ContinueOnAddOnLoaded("Blizzard_LookingForGuildUI", CreateHistoryPanel)
+	end
 end
 
 W:RegisterModule(GH:GetName())

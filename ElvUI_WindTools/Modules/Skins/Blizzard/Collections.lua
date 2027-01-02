@@ -19,4 +19,4 @@ function S:Blizzard_Collections()
 	end
 end
 
-S:AddCallback("Blizzard_Collections")
+S:AddCallbackForAddon("Blizzard_PetJournal", "Blizzard_Collections")

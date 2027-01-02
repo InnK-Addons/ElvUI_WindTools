@@ -832,7 +832,7 @@ function AT:Construct()
 	ControlFrame2:SetTemplate("Transparent")
 	MainFrame.ControlFrame2 = ControlFrame2
 
-	local CategoryDropdown = CreateFrame("Button", nil, ControlFrame2, "WowStyle1DropdownTemplate")
+	local CategoryDropdown = CreateFrame("DropdownButton", nil, ControlFrame2, "WowStyle1DropdownTemplate")
 	CategoryDropdown:Point("LEFT", ControlFrame2, "LEFT", 8, 0)
 	S:Proxy("HandleDropDownBox", CategoryDropdown, 150)
 	CategoryDropdown:SetupMenu(function(_, rootDescription)
@@ -927,7 +927,7 @@ function AT:Construct()
 	SortOrderButton:UpdateArrow()
 	ControlFrame2.SortOrderButton = SortOrderButton
 
-	local SortDropdown = CreateFrame("Button", nil, ControlFrame2, "WowStyle1DropdownTemplate")
+	local SortDropdown = CreateFrame("DropdownButton", nil, ControlFrame2, "WowStyle1DropdownTemplate")
 	SortDropdown:Point("RIGHT", SortOrderButton, "LEFT", -8, 0)
 	local sortOptions = {
 		{ text = L["Percentage"], value = "percent" },
@@ -957,13 +957,13 @@ function AT:Construct()
 	ScrollFrame:Point("BOTTOM", MainFrame, "BOTTOM", 0, 8)
 	MainFrame.ScrollFrame = ScrollFrame
 
-	local ScrollBar = CreateFrame("Frame", nil, ScrollFrame, "MinimalScrollBar")
+	local ScrollBar = CreateFrame("EventFrame", nil, ScrollFrame, "MinimalScrollBar")
 	ScrollBar:Point("TOPRIGHT", ScrollFrame, "TOPRIGHT", -5, 0)
 	ScrollBar:Point("BOTTOMRIGHT", ScrollFrame, "BOTTOMRIGHT", -5, 0)
-	S:Proxy("HandleTrimScrollBar", ScrollBar)
+	S:Proxy("HandleSirusScrollBar", ScrollBar)
 	ScrollFrame.ScrollBar = ScrollBar
 
-	local ScrollBox = CreateFrame("ScrollFrame", nil, ScrollFrame, "WowScrollBoxList")
+	local ScrollBox = CreateFrame("Frame", nil, ScrollFrame, "WowScrollBoxList")
 	ScrollBox:Point("TOPLEFT", ScrollFrame, "TOPLEFT", 0, 0)
 	ScrollBox:Point("BOTTOMRIGHT", ScrollBar, "BOTTOMLEFT", -8, 0)
 	ScrollBox:SetTemplate("Transparent")

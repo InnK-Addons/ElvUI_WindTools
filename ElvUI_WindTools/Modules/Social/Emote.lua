@@ -1,5 +1,5 @@
 local W, F, E, L = unpack((select(2, ...))) ---@type WindTools, Functions, ElvUI, LocaleTable
-local CE = W:NewModule("Emote", "AceHook-3.0", "AceTimer-3.0")
+local CE = W:NewModule("Emote", "AceHook-3.0", "AceTimer-3.0", "AceEvent-3.0")
 local S = W.Modules.Skins ---@type Skins
 
 local _G = _G
@@ -8,13 +8,14 @@ local floor = floor
 local gsub = gsub
 local ipairs = ipairs
 local pairs = pairs
+local strfind = strfind
 local strsub = strsub
+local unpack = unpack
 
 local ChatEdit_ActivateChat = ChatEdit_ActivateChat
 local ChatEdit_ChooseBoxForSend = ChatEdit_ChooseBoxForSend
 local ChatFrame_AddMessageEventFilter = ChatFrame_AddMessageEventFilter
 local CreateFrame = CreateFrame
-
 
 local emotes = {
 	{ key = "angel", zhTW = "天使", zhCN = "天使" },
@@ -99,7 +100,7 @@ local function ReplaceEmote(value)
 	for _, v in ipairs(emotes) do
 		if emote == v.key or emote == v.zhCN or emote == v.zhTW then
 			return "|T"
-				.. ((v.texture or "Interface\\AddOns\\ElvUI_WindTools\\Media\\Emotes\\") .. v.key)
+				.. (v.texture or "Interface\\AddOns\\ElvUI_WindTools\\Media\\Emotes\\" .. v.key)
 				.. ":"
 				.. CE.db.size
 				.. "|t"
@@ -224,39 +225,73 @@ function CE:ChatEdit_OnTextChanged(chatEdit, userInput)
 	end
 end
 
-local function FindBubbleText(...)
-	local isBubble, candidate
+local function ReplaceBubbleEmotes(text)
+	local message = F.CanAccessWidget(text) and text:GetText()
+	if not message or not strfind(message, "{", 1, true) then
+		return
+	end
+
+	local result = gsub(message, "%{.-%}", ReplaceEmote)
+	if result ~= message then
+		text:SetText(result)
+	end
+end
+
+local function ParseBubbles(depth, ...)
 	for index = 1, select("#", ...) do
-		local region = select(index, ...)
-		if region.GetTexture and region:GetTexture() == "Interface\\Tooltips\\ChatBubble-Background" then
-			isBubble = true
-		elseif region:IsObjectType("FontString") then
-			candidate = region
+		local frame = select(index, ...)
+		-- WorldFrame and native bubble lists can both contain forbidden frames.
+		if F.CanAccessWidget(frame) and frame:IsShown() then
+			if frame.isSkinnedElvUI and frame.text then
+				ReplaceBubbleEmotes(frame.text)
+			elseif frame.layoutType == "ChatBubble" then
+				ReplaceBubbleEmotes(frame.String)
+			elseif depth > 0 then
+				ParseBubbles(depth - 1, frame:GetChildren())
+			end
 		end
-	end
-	return isBubble and candidate
-end
-
-local function ParseBubble(frame)
-	if not frame:IsShown() then return end
-	local text = frame.isSkinnedElvUI and frame.text
-	if not text then text = FindBubbleText(frame:GetRegions()) end
-	local oldMessage = text and text:GetText()
-	if oldMessage then
-		local afterMessage = gsub(oldMessage, "%{.-%}", ReplaceEmote)
-		if oldMessage ~= afterMessage then text:SetText(afterMessage) end
-	end
-end
-
-local function ParseBubbles(...)
-	for index = 1, select("#", ...) do
-		ParseBubble(select(index, ...))
 	end
 end
 
 function CE:ParseChatBubbles()
-	if not self.db or not self.db.enable or not self.db.chatBubbles then return end
-	ParseBubbles(_G.WorldFrame:GetChildren())
+	if not self.db or not self.db.enable or not self.db.chatBubbles then
+		return
+	end
+
+	local getBubbles = _G.C_ChatBubbles and _G.C_ChatBubbles.GetAllChatBubbles
+	local frames = getBubbles and getBubbles(false)
+	if frames and #frames > 0 then
+		ParseBubbles(2, unpack(frames))
+	elseif F.CanAccessWidget(_G.WorldFrame) then
+		ParseBubbles(1, _G.WorldFrame:GetChildren())
+	end
+end
+
+local bubbleEvents = {
+	"CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER",
+	"CHAT_MSG_INSTANCE_CHAT", "CHAT_MSG_INSTANCE_CHAT_LEADER",
+	"CHAT_MSG_MONSTER_SAY", "CHAT_MSG_MONSTER_YELL", "CHAT_MSG_MONSTER_PARTY",
+}
+
+-- Bubbles may appear a few frames after the chat event. Coalesce bursts and stop when idle.
+function CE:QueueBubbleUpdate(_, message)
+	if not message or not strfind(message, "%{.-%}") then
+		return
+	end
+
+	self.bubbleScans = 3
+	if not self.bubbleTimer then
+		self.bubbleTimer = self:ScheduleRepeatingTimer("UpdateBubbles", 0.1)
+	end
+end
+
+function CE:UpdateBubbles()
+	self.bubbleScans = self.bubbleScans - 1
+	if self.bubbleScans == 0 then
+		self:CancelTimer(self.bubbleTimer)
+		self.bubbleTimer = nil
+	end
+	self:ParseChatBubbles()
 end
 
 function CE:HandleEmoteWithBubble()
@@ -264,8 +299,13 @@ function CE:HandleEmoteWithBubble()
 		self:CancelTimer(self.bubbleTimer)
 		self.bubbleTimer = nil
 	end
-	if self.db and self.db.enable and self.db.chatBubbles then
-		self.bubbleTimer = self:ScheduleRepeatingTimer("ParseChatBubbles", 0.1)
+	local enabled = self.db and self.db.enable and self.db.chatBubbles
+	for _, event in ipairs(bubbleEvents) do
+		if enabled then
+			self:RegisterEvent(event, "QueueBubbleUpdate")
+		else
+			self:UnregisterEvent(event)
+		end
 	end
 end
 
@@ -286,7 +326,8 @@ function CE:Initialize()
 	ChatFrame_AddMessageEventFilter("CHAT_MSG_PARTY", EmoteFilter)
 	ChatFrame_AddMessageEventFilter("CHAT_MSG_PARTY_LEADER", EmoteFilter)
 	ChatFrame_AddMessageEventFilter("CHAT_MSG_GUILD", EmoteFilter)
-	ChatFrame_AddMessageEventFilter("CHAT_MSG_BATTLEGROUND", EmoteFilter)
+	ChatFrame_AddMessageEventFilter("CHAT_MSG_INSTANCE_CHAT", EmoteFilter)
+	ChatFrame_AddMessageEventFilter("CHAT_MSG_INSTANCE_CHAT_LEADER", EmoteFilter)
 	ChatFrame_AddMessageEventFilter("CHAT_MSG_EMOTE", EmoteFilter)
 
 	self:CreateInterface()

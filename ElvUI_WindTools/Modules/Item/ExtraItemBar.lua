@@ -12,7 +12,7 @@ local min = min
 local pairs = pairs
 local sort = sort
 local strmatch = strmatch
-local strsplit = strsplit
+local gmatch = string.gmatch
 local tinsert = tinsert
 local tonumber = tonumber
 local unpack = unpack
@@ -43,10 +43,6 @@ local GetNumQuestLogEntries = GetNumQuestLogEntries
 local IsItemInRange = IsItemInRange
 
 local NUM_BAG_SLOTS = NUM_BAG_SLOTS
-
-local function C_Timer_NewTicker(...)
-	return C_Timer:NewTicker(...)
-end
 
 local questItemList = {}
 local knownQuestItems = {}
@@ -176,7 +172,14 @@ function EB:CreateButton(name, barDB)
 	return button
 end
 
-function EB:SetUpButton(button, itemData, slotID, waitGroup)
+function EB:SetUpButton(button, itemData, slotID)
+	-- A button may be reused while the previous item is still loading.
+	button.requestID = (button.requestID or 0) + 1
+	local requestID = button.requestID
+	button.questLogIndex = nil
+	button.tex:SetTexture(nil)
+	button.tex:SetVertexColor(1, 1, 1)
+	button:SetBackdropBorderColor(0, 0, 0)
 	button.itemName = nil
 	button.itemID = nil
 	button.spellName = nil
@@ -187,19 +190,21 @@ function EB:SetUpButton(button, itemData, slotID, waitGroup)
 		button.itemID = itemData.itemID
 		button.countText = GetItemCount(itemData.itemID, nil, true)
 		button.questLogIndex = itemData.questLogIndex
-		button:SetBackdropBorderColor(0, 0, 0)
 
-		waitGroup.count = waitGroup.count + 1
 		async.WithItemID(itemData.itemID, function(item)
+			if requestID ~= button.requestID then
+				return
+			end
 			button.itemName = item:GetItemName()
 			button.tex:SetTexture(item:GetItemIcon())
-			waitGroup.count = waitGroup.count - 1
 		end)
 	elseif slotID then
 		button.slotID = slotID
 
-		waitGroup.count = waitGroup.count + 1
 		async.WithItemSlotID(slotID, function(item)
+			if requestID ~= button.requestID then
+				return
+			end
 			button.itemName = item:GetItemName()
 			button.tex:SetTexture(item:GetItemIcon())
 
@@ -208,8 +213,6 @@ function EB:SetUpButton(button, itemData, slotID, waitGroup)
 			if color then
 				button:SetBackdropBorderColor(color.r, color.g, color.b)
 			end
-
-			waitGroup.count = waitGroup.count - 1
 		end)
 	end
 
@@ -458,12 +461,6 @@ function EB:UpdateBar(id)
 	local bar = self.bars[id]
 	local barDB = self.db["bar" .. id]
 
-	if bar.waitGroup and bar.waitGroup.ticker then
-		bar.waitGroup.ticker:Cancel()
-	end
-
-	bar.waitGroup = { count = 0 }
-
 	if InCombatLockdown() then
 		self:UpdateBarTextOnCombat(id)
 		UpdateAfterCombat[id] = true
@@ -490,10 +487,10 @@ function EB:UpdateBar(id)
 	local added = {}
 	local addedSlots = {}
 
-	local function addNormalButton(itemID)
+	local function addNormalButton(itemID, questLogIndex)
 		if not added[itemID] and self:ValidateItem(itemID) and buttonID <= barDB.numButtons then
 			added[itemID] = true
-			self:SetUpButton(bar.buttons[buttonID], { itemID = itemID }, nil, bar.waitGroup)
+			self:SetUpButton(bar.buttons[buttonID], { itemID = itemID, questLogIndex = questLogIndex })
 			self:UpdateButtonSize(bar.buttons[buttonID], barDB)
 			buttonID = buttonID + 1
 		end
@@ -503,7 +500,7 @@ function EB:UpdateBar(id)
 		local itemID = GetInventoryItemID("player", slotID)
 		if not addedSlots[slotID] and self:ValidateItem(itemID) and buttonID <= barDB.numButtons then
 			addedSlots[slotID] = true
-			self:SetUpButton(bar.buttons[buttonID], nil, slotID, bar.waitGroup)
+			self:SetUpButton(bar.buttons[buttonID], nil, slotID)
 			self:UpdateButtonSize(bar.buttons[buttonID], barDB)
 			buttonID = buttonID + 1
 		end
@@ -543,7 +540,7 @@ function EB:UpdateBar(id)
 		end
 	end
 
-	for _, module in ipairs({ strsplit("[, ]", barDB.include) }) do
+	for module in gmatch(barDB.include, "[^,%s]+") do
 		if buttonID <= barDB.numButtons then
 			if self.ModuleList[module] then
 				addNormalButtons(self.ModuleList[module])
@@ -553,7 +550,7 @@ function EB:UpdateBar(id)
 				addBagButtons(self.ConsumableSubclassList[module])
 			elseif module == "QUEST" then -- Quest Items
 				for _, data in ipairs(questItemList) do
-					addNormalButton(data.itemID)
+					addNormalButton(data.itemID, data.questLogIndex)
 				end
 			elseif module == "EQUIP" then -- Equipments
 				for _, slotID in pairs(equipmentList) do
@@ -580,7 +577,6 @@ function EB:UpdateBar(id)
 	local numCols = buttonID > barDB.buttonsPerRow and barDB.buttonsPerRow or (buttonID - 1)
 	local newBarWidth = 2 * barDB.backdropSpacing + numCols * barDB.buttonWidth + (numCols - 1) * barDB.spacing
 	local newBarHeight = 2 * barDB.backdropSpacing + numRows * barDB.buttonHeight + (numRows - 1) * barDB.spacing
-	bar:Size(newBarWidth, newBarHeight)
 
 	-- Update anchor size
 	local numMoverRows = ceil(barDB.numButtons / barDB.buttonsPerRow)
@@ -606,6 +602,8 @@ function EB:UpdateBar(id)
 		bar:Hide()
 		return
 	end
+
+	bar:Size(newBarWidth, newBarHeight)
 
 	if buttonID <= 12 then
 		for hideButtonID = buttonID, 12 do
@@ -692,31 +690,18 @@ function EB:UpdateBar(id)
 		end
 	end
 
-	bar.waitGroup.ticker = C_Timer_NewTicker(0.1, function()
-		if bar.waitGroup.count == 0 then
-			if bar.waitGroup.ticker then
-				bar.waitGroup.ticker:Cancel()
-			end
-			barDB = E.db.WT.item.extraItemsBar["bar" .. id]
-			bar.alphaMin = barDB.alphaMin
-			bar.alphaMax = barDB.alphaMax
+	bar.alphaMin, bar.alphaMax = barDB.alphaMin, barDB.alphaMax
+	if barDB.globalFade then
+		bar:SetAlpha(1)
+	else
+		bar:SetAlpha(barDB.mouseOver and not bar:IsMouseOver() and barDB.alphaMin or barDB.alphaMax)
+	end
 
-			if barDB.globalFade then
-				bar:SetAlpha(1)
-			else
-				bar:SetAlpha(barDB.mouseOver and not bar:IsMouseOver() and barDB.alphaMin or barDB.alphaMax)
-			end
-
-			local anchor = bar:GetParent()
-			local alphaParent = barDB.globalFade and AB.fadeParent or E.UIParent
-
-			if anchor and anchor:GetParent() ~= alphaParent then
-				F.TaskManager:OutOfCombat(anchor.SetParent, anchor, alphaParent)
-			end
-
-			bar.waitGroup = nil
-		end
-	end)
+	local anchor = bar:GetParent()
+	local alphaParent = barDB.globalFade and AB.fadeParent or E.UIParent
+	if anchor:GetParent() ~= alphaParent then
+		anchor:SetParent(alphaParent)
+	end
 end
 
 function EB:UpdateBars()

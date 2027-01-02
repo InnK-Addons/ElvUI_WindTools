@@ -19,4 +19,4 @@ function S:Blizzard_AuctionHouseUI()
 	end
 end
 
-S:AddCallback("Blizzard_AuctionHouseUI")
+S:AddCallbackForAddon("Blizzard_AuctionHouseUI")

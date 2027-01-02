@@ -44,36 +44,35 @@ local panelShadows = {
 	ArenaRegistrarFrame = { "arenaregistrar" },
 	BattlePassFrame = { "battlePass" },
 	BattlefieldFrame = { "pvp" },
-	ChallengesFrame = { "lfd", "challenges" },
-	ChallengesInspectFrame = { "lfd", "challenges" },
+	ChallengesFrame = { "lfd", "challenges", addon = "Blizzard_ChallengesUI" },
+	ChallengesInspectFrame = { "lfd", "challenges", addon = "Blizzard_ChallengesUI" },
 	ChooseItemFrame = { "chooseitem" },
 	Custom_RouletteFrame = { "roulette" },
 	DeathRecapFrame = { "deathRecap" },
 	DeclensionFrame = { "misc" },
 	DummyControlFrame = { "dummycontrol" },
-	GuildControlPopupFrame = { "guild", "guild" },
-	GuildFrame = { "guild", "guild" },
+	GuildControlUI = { "guild", "guild", addon = "Blizzard_GuildControlUI" },
+	GuildFrame = { "guild", "guild", addon = "Blizzard_GuildUI" },
 	GuildRegistrarFrame = { "guildregistrar", "guild" },
 	HardcoreFrame = { "hardcore" },
 	HeadHuntingFrame = { "headhunting" },
 	HeadHuntingSetRewardExternalFrame = { "headhunting" },
-	InspectRecipeFrame = { "tradeskill" },
+	InspectRecipeFrame = { "tradeskill", addon = "Blizzard_TradeSkillUI" },
 	ItemBrowser = { "itembrowser" },
 	LFRParentFrame = { "lfr", "lookingForGroup" },
 	LadderFrame = { "lfd", "lookingForGroup" },
-	LookingForGuildFrame = { "guild", "guild" },
+	LookingForGuildFrame = { "guild", "guild", addon = "Blizzard_LookingForGuildUI" },
 	LootCasePreviewFrame = { "lootCasePreview" },
 	PVPBannerFrame = { "arenaregistrar" },
-	PVPParentFrame = { "pvp" },
-	PVPUIFrame = { "lfd", "lookingForGroup" },
+	PVPUIFrame = { "lfd", "lookingForGroup", addon = "Blizzard_PVPUI" },
 	PetitionFrame = { "petition", "guild" },
-	PlayerTalentFrame = { "talent" },
+	PlayerTalentFrame = { "talent", addon = "Blizzard_TalentUI" },
 	PromoCodeFrame = { "store" },
 	QuestLogDetailFrame = { "quest", "quest" },
 	SpellBookFrame = { "spellbook" },
 	StoreFrame = { "store" },
 	TabardFrame = { "tabard", "guild" },
-	TradeSkillFrame = { "tradeskill" },
+	TradeSkillFrame = { "tradeskill", addon = "Blizzard_TradeSkillUI" },
 	WorldStateScoreFrame = { "bgscore" },
 }
 
@@ -89,14 +88,22 @@ local function CreatePanelShadow(frame)
 	end
 end
 
-function S:BlizzardPanelShadows()
-	for name, keys in pairs(panelShadows) do
-		local frame = _G[name]
-		if frame and self:CheckDB(keys[1], keys[2] or "misc") then
-			CreatePanelShadow(frame)
-			self:SecureHookScript(frame, "OnShow", CreatePanelShadow)
-		end
+local function HookPanel(name)
+	local keys, frame = panelShadows[name], _G[name]
+	if frame and S:CheckDB(keys[1], keys[2] or "misc") then
+		CreatePanelShadow(frame)
+		S:SecureHookScript(frame, "OnShow", CreatePanelShadow)
 	end
 end
 
-S:AddCallback("BlizzardPanelShadows")
+for name, keys in pairs(panelShadows) do
+	local function ApplyShadow()
+		HookPanel(name)
+	end
+
+	if keys.addon then
+		S:AddCallbackForAddon(keys.addon, ApplyShadow)
+	else
+		S:AddCallback(nil, ApplyShadow)
+	end
+end

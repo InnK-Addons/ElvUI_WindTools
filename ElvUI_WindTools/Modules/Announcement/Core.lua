@@ -16,7 +16,7 @@ local time = time
 local IsEveryoneAssistant = IsEveryoneAssistant
 local IsInGroup = IsInGroup
 local IsInRaid = IsInRaid
-local IsRaidOfficer = IsRaidOfficer
+local UnitIsGroupAssistant = UnitIsGroupAssistant
 local UnitIsGroupLeader = UnitIsGroupLeader
 
 A.history = {}
@@ -110,7 +110,7 @@ function A:SendMessage(text, channel, raidWarning, whisperTarget)
 	end
 
 	if channel == "RAID" and raidWarning and IsInRaid() then
-		if UnitIsGroupLeader("player") or IsRaidOfficer() or IsEveryoneAssistant() then
+		if UnitIsGroupLeader("player") or UnitIsGroupAssistant("player") or IsEveryoneAssistant() then
 			channel = "RAID_WARNING"
 		end
 	end
@@ -125,8 +125,14 @@ end
 ---@return string
 function A:GetChannel(channelDB)
 	if IsInRaid() and channelDB.raid then
+		if channelDB.raid == "RAID" and IsInRaid(LE_PARTY_CATEGORY_INSTANCE) and not IsInRaid(LE_PARTY_CATEGORY_HOME) then
+			return "INSTANCE_CHAT"
+		end
 		return channelDB.raid
 	elseif IsInGroup() and channelDB.party then
+		if channelDB.party == "PARTY" and IsInGroup(LE_PARTY_CATEGORY_INSTANCE) and not IsInGroup(LE_PARTY_CATEGORY_HOME) then
+			return "INSTANCE_CHAT"
+		end
 		return channelDB.party
 	elseif channelDB.solo then
 		return channelDB.solo
@@ -149,7 +155,7 @@ function A:Initialize()
 		self:RegisterMessage(message)
 	end
 
-	E:RegisterEventForObject("CHALLENGE_MODE_COMPLETED", self, self.CHALLENGE_MODE_COMPLETED)
+	E:RegisterEventForObject("CHALLENGE_MODE_EX_COMPLETED", self, self.CHALLENGE_MODE_EX_COMPLETED)
 
 	self.initialized = true
 end
@@ -169,7 +175,7 @@ function A:ProfileUpdate()
 		A:UnregisterMessage(message)
 	end
 
-	E:UnregisterEventForObject("CHALLENGE_MODE_COMPLETED", self, self.CHALLENGE_MODE_COMPLETED)
+	E:UnregisterEventForObject("CHALLENGE_MODE_EX_COMPLETED", self, self.CHALLENGE_MODE_EX_COMPLETED)
 
 	self.initialized = false
 end

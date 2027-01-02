@@ -2,11 +2,10 @@ local W, F, E, L = unpack((select(2, ...))) ---@type WindTools, Functions, ElvUI
 local FL = W:NewModule("FriendList", "AceHook-3.0")
 local C = W.Utilities.Color
 
-local _G = _G
 local pairs = pairs
 local strsplit = strsplit
 
-local FriendsFrame_Update = FriendsFrame_Update
+local FriendsList_Update = FriendsList_Update
 local GetFriendInfo = GetFriendInfo
 local GetQuestDifficultyColor = GetQuestDifficultyColor
 
@@ -153,13 +152,15 @@ function FL:UpdateFriendButton(button)
 end
 
 function FL:Initialize()
-	if not E.db.WT.social.friendList.enable then
+	if self.initialized or not E.db.WT.social.friendList.enable then
 		return
 	end
 
 	self.db = E.db.WT.social.friendList
 
-	self:SecureHook(_G.FriendsFrameFriendsScrollFrame, "buttonFunc", "UpdateFriendButton")
+	F.Widgets.HookFriendButtons(self, function(button)
+		self:UpdateFriendButton(button)
+	end)
 
 	self.initialized = true
 end
@@ -171,7 +172,7 @@ function FL:ProfileUpdate()
 		self:Initialize()
 	end
 
-	FriendsFrame_Update()
+	FriendsList_Update()
 end
 
 W:RegisterModule(FL:GetName())

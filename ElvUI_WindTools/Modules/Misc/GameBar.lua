@@ -66,9 +66,7 @@ local C_Item_GetItemCooldown = GetItemCooldown
 local C_Item_GetItemCount = GetItemCount
 local C_SpellBook_IsSpellKnown = IsSpellKnown
 local C_Spell_GetSpellCooldown = GetSpellCooldown
-local function C_Timer_NewTicker(delay, callback)
-	return C_Timer:NewTicker(delay, callback)
-end
+local C_Timer_NewTicker = C_Timer.NewTicker
 
 local RED_FONT_COLOR = RED_FONT_COLOR
 
@@ -1028,22 +1026,18 @@ function GB:UpdateTimeArea()
 		panel.text:Point("TOP", self.bar, "BOTTOM", 0, -5)
 	end
 
+	if self.alwaysSystemInfoTimer then
+		self.alwaysSystemInfoTimer:Cancel()
+		self.alwaysSystemInfoTimer = nil
+	end
 	if self.db.time.alwaysSystemInfo then
 		updateSystemInfo(panel)
 		panel.text:SetAlpha(1)
-		-- Cancel old timer if exists and running
-		if self.alwaysSystemInfoTimer and not self.alwaysSystemInfoTimer:IsCancelled() then
-			self.alwaysSystemInfoTimer:Cancel()
-		end
-		-- Always create new timer to ensure fresh state
 		self.alwaysSystemInfoTimer = C_Timer_NewTicker(1, function()
 			updateSystemInfo(panel)
 		end)
 	else
 		panel.text:SetAlpha(0)
-		if self.alwaysSystemInfoTimer and not self.alwaysSystemInfoTimer:IsCancelled() then
-			self.alwaysSystemInfoTimer:Cancel()
-		end
 	end
 
 	self:UpdateTime()
@@ -1209,8 +1203,9 @@ function GB:UpdateButton(button, buttonType)
 	button.registeredEvents = nil
 	button.additionalTextFunc = nil
 
-	if button.additionalTextTimer and not button.additionalTextTimer:IsCancelled() then
+	if button.additionalTextTimer then
 		button.additionalTextTimer:Cancel()
+		button.additionalTextTimer = nil
 	end
 
 	button.additionalTextFormat = C.StringWithRGB("%s", self.mouseOverRGB)

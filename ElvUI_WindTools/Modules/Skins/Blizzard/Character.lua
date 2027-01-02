@@ -10,14 +10,11 @@ function S:Blizzard_UIPanels_Game()
 
 	-- Character
 	self:CreateShadow(_G.CharacterFrame)
-	self:CreateBackdropShadow(_G.GearManagerDialogPopup)
+	self:CreateBackdropShadow(_G.GearManagerPopupFrame)
 	self:CreateShadow(_G.EquipmentFlyoutFrameButtons)
 	for i = 1, 4 do
 		self:ReskinTab(_G["CharacterFrameTab" .. i])
 	end
-
-	-- Token
-	self:CreateShadow(_G.TokenFramePopup)
 
 	-- Reputation
 	self:CreateShadow(_G.ReputationDetailFrame)
@@ -26,3 +23,8 @@ function S:Blizzard_UIPanels_Game()
 end
 
 S:AddCallback("Blizzard_UIPanels_Game")
+S:AddCallbackForAddon("Blizzard_TokenUI", function(self)
+	if self:CheckDB("character") then
+		self:CreateShadow(_G.TokenFramePopup)
+	end
+end)

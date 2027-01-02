@@ -18,10 +18,11 @@ local IsEveryoneAssistant = IsEveryoneAssistant
 local IsInGroup = IsInGroup
 local IsInGuild = IsInGuild
 local IsInRaid = IsInRaid
-local IsRaidOfficer = IsRaidOfficer
-local UnitInBattleground = UnitInBattleground
+local UnitIsGroupAssistant = UnitIsGroupAssistant
 local UnitIsGroupLeader = UnitIsGroupLeader
 
+local LE_PARTY_CATEGORY_HOME = LE_PARTY_CATEGORY_HOME
+local LE_PARTY_CATEGORY_INSTANCE = LE_PARTY_CATEGORY_INSTANCE
 local RED_FONT_COLOR = RED_FONT_COLOR
 
 local function Ambiguate(name)
@@ -34,7 +35,7 @@ local ChannelList = {
 	"PARTY",
 	"RAID",
 	"RAID_WARNING",
-	"BATTLEGROUND",
+	"INSTANCE_CHAT",
 	"GUILD",
 	"OFFICER",
 	"CHATBAR_WORLD",
@@ -56,18 +57,18 @@ function ST:CheckAvailability(chatType)
 	if chatType == "YELL" then
 		return self.db.yell
 	elseif chatType == "PARTY" then
-		return IsInGroup()
+		return IsInGroup(LE_PARTY_CATEGORY_HOME)
 	elseif chatType == "RAID" then
-		return IsInRaid()
+		return IsInRaid(LE_PARTY_CATEGORY_HOME)
 	elseif chatType == "RAID_WARNING" then
 		if self.db.raidWarning and IsInRaid() then
-			if UnitIsGroupLeader("player") or IsRaidOfficer() or IsEveryoneAssistant() then
+			if UnitIsGroupLeader("player") or UnitIsGroupAssistant("player") or IsEveryoneAssistant() then
 				return true
 			end
 		end
 		return false
-	elseif chatType == "BATTLEGROUND" then
-		return self.db.battleground and UnitInBattleground("player")
+	elseif chatType == "INSTANCE_CHAT" then
+		return self.db.battleground and IsInGroup(LE_PARTY_CATEGORY_INSTANCE)
 	elseif chatType == "GUILD" then
 		return IsInGuild()
 	elseif chatType == "OFFICER" then

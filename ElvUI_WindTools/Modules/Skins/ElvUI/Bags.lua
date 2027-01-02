@@ -4,6 +4,15 @@ local B = E:GetModule("Bags")
 
 local pairs = pairs
 
+local function SkinContainer(frame)
+	if frame then
+		S:CreateShadow(frame)
+		if frame.ContainerHolder then
+			S:CreateShadow(frame.ContainerHolder)
+		end
+	end
+end
+
 function S:ElvUI_Bags()
 	if not E.private.bags.enable then
 		return
@@ -13,10 +22,18 @@ function S:ElvUI_Bags()
 		return
 	end
 
-	self:CreateShadow(B.BagFrame)
-	self:CreateShadow(B.BagFrame.ContainerHolder)
-	self:CreateShadow(B.BankFrame)
-	self:CreateShadow(B.BankFrame.ContainerHolder)
+	SkinContainer(B.BagFrame)
+	SkinContainer(B.BankFrame)
+
+	-- ElvUI assigns both containers after ConstructContainerFrame returns.
+	if (not B.BagFrame or not B.BankFrame) and not self:IsHooked(B, "Initialize") then
+		self:SecureHook(B, "Initialize", function()
+			SkinContainer(B.BagFrame)
+			SkinContainer(B.BankFrame)
+			self:ElvUI_BagBar()
+			self:ElvUI_BagSell()
+		end)
+	end
 end
 
 function S:ElvUI_BagBar()

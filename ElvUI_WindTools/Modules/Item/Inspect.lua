@@ -185,6 +185,10 @@ function circleIconPrototype:AsGemSocket(data)
 	end
 
 	async.WithItemLink(data.link, function(item)
+		if self.itemLink ~= data.link then
+			return
+		end
+
 		if not item or item:IsItemEmpty() then
 			return self:Reset()
 		end
@@ -1142,7 +1146,7 @@ function I:NotifyInspect(unit)
 	end
 end
 
-function I:INSPECT_TALENT_READY(_, guid)
+function I:INSPECT_READY(_, guid)
 	if not self.inspecting[guid] then
 		return
 	end
@@ -1185,7 +1189,7 @@ function I:UNIT_INVENTORY_CHANGED(_, unit)
 	if _G.InspectFrame and _G.InspectFrame.unit and _G.InspectFrame.unit == unit then
 		local guid = UnitGUID(unit)
 		if guid then
-			self:INSPECT_TALENT_READY(_, guid)
+			self:INSPECT_READY(_, guid)
 		end
 	end
 end
@@ -1213,9 +1217,9 @@ function I:Initialize()
 	-- Inspect
 	self.inspecting = {}
 	self:SecureHook("NotifyInspect")
-	self:RegisterEvent("INSPECT_TALENT_READY")
+	self:RegisterEvent("INSPECT_READY")
 	self:RegisterEvent("UNIT_INVENTORY_CHANGED")
-	E:RegisterEventForObject("INSPECT_ITEM_LEVEL_UPDATE", self, self.INSPECT_TALENT_READY)
+	E:RegisterEventForObject("INSPECT_ITEM_LEVEL_UPDATE", self, self.INSPECT_READY)
 
 	self:SecureHookScript(_G.CharacterFrame, "OnShow", function()
 		local panel = _G.InspectFrame and _G.InspectFrame.WTInspect

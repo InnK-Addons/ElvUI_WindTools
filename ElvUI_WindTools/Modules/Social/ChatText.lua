@@ -55,8 +55,8 @@ local elvuiAbbrStrings = {
 	OFFICER = L["O"],
 	PARTY_LEADER = L["PL"],
 	RAID_LEADER = L["RL"],
-	BATTLEGROUND = L["BG"],
-	BATTLEGROUND_LEADER = L["BGL"],
+	INSTANCE_CHAT = L["I"],
+	INSTANCE_CHAT_LEADER = L["IL"],
 }
 
 local abbrStrings = {
@@ -67,8 +67,8 @@ local abbrStrings = {
 	PARTY_LEADER = L["[ABBR] Party Leader"],
 	RAID_LEADER = L["[ABBR] Raid Leader"],
 	RAID_WARNING = L["[ABBR] Raid Warning"],
-	BATTLEGROUND = L["[ABBR] Battleground"],
-	BATTLEGROUND_LEADER = L["[ABBR] Battleground Leader"],
+	INSTANCE_CHAT = L["[ABBR] Instance"],
+	INSTANCE_CHAT_LEADER = L["[ABBR] Instance Leader"],
 }
 
 local roleIcons

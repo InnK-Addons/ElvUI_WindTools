@@ -12,7 +12,7 @@ local function ReskinFriendButton(button)
 		button.right:SetPoint("TOPLEFT", button, "TOP", 0, 0)
 		button.right:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 0, 0)
 	end
-	button.right:SetShown(button.gameIcon and button.gameIcon:IsShown())
+	button.right:SetShown(button.gameIcon and button.gameIcon:IsShown() or false)
 end
 
 function S:FriendsFrame()
@@ -30,13 +30,7 @@ function S:FriendsFrame()
 		self:ReskinTab(_G["FriendsFrameTab" .. i])
 	end
 
-	self:SecureHook(_G.FriendsFrameFriendsScrollFrame, "buttonFunc", ReskinFriendButton)
-	local scroll = _G.FriendsFrameFriendsScrollFrame
-	if scroll and scroll.buttons then
-		for _, button in pairs(scroll.buttons) do
-			ReskinFriendButton(button)
-		end
-	end
+	F.Widgets.HookFriendButtons(self, ReskinFriendButton)
 end
 
 S:AddCallback("FriendsFrame")

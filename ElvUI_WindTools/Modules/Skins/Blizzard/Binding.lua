@@ -4,7 +4,7 @@ local S = W.Modules.Skins ---@type Skins
 local _G = _G
 
 function S:Blizzard_BindingUI()
-	if not self:CheckDB("binding") then
+	if not self:CheckDB(nil, "binding") then
 		return
 	end
 
@@ -12,3 +12,8 @@ function S:Blizzard_BindingUI()
 end
 
 S:AddCallbackForAddon("Blizzard_BindingUI")
+S:AddCallbackForAddon("Blizzard_ClickBindingUI", function(self)
+	if self:CheckDB(nil, "binding") then
+		self:CreateShadow(_G.ClickBindingFrame)
+	end
+end)

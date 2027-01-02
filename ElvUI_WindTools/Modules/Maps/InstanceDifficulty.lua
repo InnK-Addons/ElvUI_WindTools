@@ -7,30 +7,26 @@ local gsub = gsub
 local ipairs = ipairs
 
 local CreateFrame = CreateFrame
+local GetDifficultyInfo = GetDifficultyInfo
 local GetInstanceInfo = GetInstanceInfo
 local IsInInstance = IsInInstance
 
 local C_ChallengeMode_GetActiveKeystoneInfo = C_ChallengeMode.GetActiveKeystoneInfo
 
-local function GetDifficultyKey(instanceType, difficulty, maxPlayers, playerDifficulty, isDynamic, keystoneLevel)
+local function GetDifficultyKey(instanceType, difficulty, maxPlayers, keystoneLevel)
 	if instanceType == "pvp" or instanceType == "arena" then
 		return "PvP"
 	elseif instanceType == "party" then
 		if keystoneLevel then
 			return "Mythic Keystone"
-		elseif difficulty == 3 then
+		elseif difficulty == DIFFICULTY_DUNGEON_MYTHIC then
 			return "Mythic Party"
-		elseif difficulty == 2 then
+		elseif difficulty == DIFFICULTY_DUNGEON_HEROIC then
 			return "5-player Heroic"
 		end
 		return "5-player Normal"
 	elseif instanceType == "raid" then
-		local isHeroic
-		if isDynamic then
-			isHeroic = playerDifficulty == 1
-		else
-			isHeroic = difficulty > 2
-		end
+		local _, _, isHeroic = GetDifficultyInfo(difficulty)
 
 		if maxPlayers == 40 then
 			return "40-player"
@@ -45,13 +41,13 @@ end
 
 function ID:UpdateFrame()
 	local inInstance, instanceType = IsInInstance()
-	local _, _, difficulty, _, maxPlayers, playerDifficulty, isDynamic = GetInstanceInfo()
+	local _, _, difficulty, _, maxPlayers, _, _, _, groupSize = GetInstanceInfo()
 	local keystoneLevel = C_ChallengeMode_GetActiveKeystoneInfo()
-	local key = GetDifficultyKey(instanceType, difficulty, maxPlayers, playerDifficulty, isDynamic, keystoneLevel)
+	local key = GetDifficultyKey(instanceType, difficulty, maxPlayers, keystoneLevel)
 	local text = key and self.db.difficulty.customStrings[key] or ""
 
 	text = gsub(text, "%%mplus%%", keystoneLevel or "")
-	text = gsub(text, "%%numPlayers%%", maxPlayers or 0)
+	text = gsub(text, "%%numPlayers%%", groupSize and groupSize > 0 and groupSize or maxPlayers or 0)
 	self.frame.text:SetText(text)
 	self.frame:SetShown(inInstance)
 end
@@ -98,11 +94,16 @@ function ID:Initialize()
 	self:RegisterEvent("PLAYER_ENTERING_WORLD", "UpdateFrame")
 	self:RegisterEvent("PLAYER_DIFFICULTY_CHANGED", "UpdateFrame")
 	self:RegisterEvent("UPDATE_INSTANCE_INFO", "UpdateFrame")
-	self:RegisterEvent("RAID_ROSTER_UPDATE", "UpdateFrame")
+	self:RegisterEvent("GROUP_ROSTER_UPDATE", "UpdateFrame")
+	self:RegisterEvent("INSTANCE_GROUP_SIZE_CHANGED", "UpdateFrame")
 	self:RegisterEvent("ZONE_CHANGED_NEW_AREA", "UpdateFrame")
-	self:RegisterEvent("PARTY_MEMBERS_CHANGED", "UpdateFrame")
 
-	for _, event in ipairs({ "CHALLENGE_MODE_START", "CHALLENGE_MODE_COMPLETED", "CHALLENGE_MODE_RESET" }) do
+	for _, event in ipairs({
+		"CHALLENGE_MODE_EX_START",
+		"CHALLENGE_MODE_EX_COMPLETED",
+		"CHALLENGE_MODE_EX_RESET",
+		"CHALLENGE_MODE_EX_CANCEL",
+	}) do
 		E:RegisterEventForObject(event, self, self.UpdateFrame)
 	end
 
